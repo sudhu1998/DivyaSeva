@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Nagapanchami Seva - Divya Seva</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f5ead2;
+            color: #3b1608;
+        }
+
+        .header {
+            background-color: #5a1d0c;
+            color: white;
+            text-align: center;
+            padding: 45px 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 45px;
+        }
+
+        .header p {
+            font-size: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background-color: white;
+            padding: 35px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .card h2 {
+            color: #5a1d0c;
+        }
+
+        .package {
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .package h3 {
+            margin-top: 0;
+        }
+
+        .price {
+            font-size: 22px;
+            font-weight: bold;
+            color: #b07800;
+        }
+
+        .button {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 14px 30px;
+            background-color: #d9a441;
+            color: #3b1608;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 5px;
+        }
+
+        .button:hover {
+            background-color: #f0c15a;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>Nagapanchami Seva</h1>
+        <p>Divya Seva</p>
+    </div>
+
+    <div class="container">
+
+        <div class="card">
+
+            <h2>About Nagapanchami Seva</h2>
+
+            <p>
+                Nagapanchami Seva is a sacred seva performed with devotion
+                and prayers to the Nagas or serpent deities. Devotees seek
+                blessings, protection, prosperity and well-being for
+                themselves and their families.
+            </p>
+
+            <hr>
+
+            <h2>Available Seva Packages</h2>
+
+            {% if packages %}
+
+                {% for package in packages %}
+
+                    <div class="package">
+
+                        <h3>{{ package.name }}</h3>
+
+                        <p class="price">
+                            ₹{{ package.price }}
+                        </p>
+
+                        <p>
+                            Participate in the sacred Nagapanchami Seva
+                            and receive divine blessings.
+                        </p>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>No seva packages are available currently.</p>
+
+            {% endif %}
+
+            <hr>
+
+            <h2>Choose Your Registration</h2>
+
+            <p>
+                Select individual registration to register yourself
+                for the Nagapanchami Seva.
+            </p>
+
+            <a href="/individual/" class="button">
+                INDIVIDUAL REGISTRATION →
+            </a>
+
+            <br><br>
+
+            <p>
+                Family registration will be enabled soon.
+            </p>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

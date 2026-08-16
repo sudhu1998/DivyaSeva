@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Divya Seva</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f5ead2;
+            text-align: center;
+        }
+
+        .hero {
+            min-height: 100vh;
+
+            background-image:
+                linear-gradient(
+                    rgba(0, 0, 0, 0.45),
+                    rgba(0, 0, 0, 0.45)
+                ),
+                url("https://images.unsplash.com/photo-1604608672516-f1b9a1f1f6e5?auto=format&fit=crop&w=2000&q=80");
+
+            background-size: cover;
+            background-position: center;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 60px;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            font-size: 22px;
+            margin-bottom: 35px;
+        }
+
+        .book-button {
+            display: inline-block;
+            padding: 16px 40px;
+
+            background-color: #d9a441;
+            color: #3b1608;
+
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: bold;
+
+            border-radius: 5px;
+        }
+
+        .book-button:hover {
+            background-color: #f0c15a;
+        }
+    </style>
+</head>
+
+<body>
+
+    <section class="hero">
+
+        <h1>Divya Seva</h1>
+
+        <p>
+            Experience Divine Peace
+        </p>
+
+        <a href="{% url 'poojas' %}" class="book-button">
+            BOOK NOW →
+        </a>
+
+    </section>
+
+</body>
+</html>

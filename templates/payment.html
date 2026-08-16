@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Payment - Divya Seva</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5ead2;
+            color: #3b1608;
+        }
+
+        .header {
+            background: #5b1f0f;
+            color: white;
+            text-align: center;
+            padding: 35px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 38px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 50px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 28px;
+        }
+
+        .details {
+            margin-top: 25px;
+            line-height: 2;
+            font-size: 17px;
+        }
+
+        .amount {
+            margin-top: 25px;
+            padding: 20px;
+            background: #fff4d6;
+            border-radius: 8px;
+        }
+
+        .amount p {
+            margin: 5px 0;
+        }
+
+        .price {
+            font-size: 32px;
+            font-weight: bold;
+            color: #b77a00;
+        }
+
+        .notice {
+            margin-top: 25px;
+            padding: 18px;
+            background: #f8f1df;
+            border-left: 5px solid #d9a441;
+            line-height: 1.6;
+        }
+
+        .button {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 15px 30px;
+            background: #d9a441;
+            color: #3b1608;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 5px;
+        }
+
+        .button:hover {
+            background: #f0c15a;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+
+    <h1>Divya Seva</h1>
+
+    <p>Secure Payment</p>
+
+</div>
+
+
+<div class="container">
+
+    <h2>Booking Details</h2>
+
+    <div class="details">
+
+        <p>
+            <strong>Name:</strong>
+            {{ booking.full_name }}
+        </p>
+
+        <p>
+            <strong>Seva Package:</strong>
+            {{ booking.package.name }}
+        </p>
+
+        <p>
+            <strong>Mobile:</strong>
+            {{ booking.mobile }}
+        </p>
+
+    </div>
+
+
+    <div class="amount">
+
+        <p>Total Amount:</p>
+
+        <p class="price">
+            ₹{{ booking.amount }}
+        </p>
+
+    </div>
+
+
+    <div class="notice">
+
+        <strong>Payment Status: Pending</strong>
+
+        <br><br>
+
+        Your registration has been saved successfully.
+
+        The secure payment gateway will be connected after
+        the website is hosted and verified.
+
+    </div>
+
+
+    <a href="{% url 'success' booking.id %}" class="button">
+        CONTINUE →
+    </a>
+
+</div>
+
+</body>
+
+</html>

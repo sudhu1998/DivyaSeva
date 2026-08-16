@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Registration - Divya Seva</title>
+</head>
+
+<body>
+
+    <h1>Family Seva Registration</h1>
+
+    <p>
+        Register your family together for Nagapanchami Seva.
+    </p>
+
+    <hr>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <h2>Family Head Details</h2>
+
+        <label for="family_head_name">
+            Family Head Full Name:
+        </label>
+        <br>
+
+        <input
+            type="text"
+            id="family_head_name"
+            name="family_head_name"
+            required
+        >
+
+        <br><br>
+
+
+        <label for="family_gotra">
+            Gotra:
+        </label>
+        <br>
+
+        <input
+            type="text"
+            id="family_gotra"
+            name="family_gotra"
+            required
+        >
+
+        <br><br>
+
+
+        <label for="family_nakshatra">
+            Nakshatra:
+        </label>
+        <br>
+
+        <input
+            type="text"
+            id="family_nakshatra"
+            name="family_nakshatra"
+            required
+        >
+
+        <br><br>
+
+
+        <label for="family_rashi">
+            Rashi:
+        </label>
+        <br>
+
+        <input
+            type="text"
+            id="family_rashi"
+            name="family_rashi"
+            required
+        >
+
+        <br><br>
+
+
+        <label for="family_mobile">
+            Mobile Number:
+        </label>
+        <br>
+
+        <input
+            type="tel"
+            id="family_mobile"
+            name="family_mobile"
+            maxlength="15"
+            required
+        >
+
+        <br><br>
+
+
+        <label for="family_email">
+            Email:
+        </label>
+        <br>
+
+        <input
+            type="email"
+            id="family_email"
+            name="family_email"
+            required
+        >
+
+        <br><br>
+
+
+        <label for="family_address">
+            Address:
+        </label>
+        <br>
+
+        <textarea
+            id="family_address"
+            name="family_address"
+            rows="5"
+            cols="40"
+            required
+        ></textarea>
+
+
+        <hr>
+
+        <h2>Family Members</h2>
+
+        <h3>Member 1</h3>
+
+        <input
+            type="text"
+            name="member1_name"
+            placeholder="Full Name"
+            required
+        >
+
+        <br><br>
+
+        <input
+            type="text"
+            name="member1_gotra"
+            placeholder="Gotra"
+            required
+        >
+
+        <br><br>
+
+        <input
+            type="text"
+            name="member1_nakshatra"
+            placeholder="Nakshatra"
+            required
+        >
+
+        <br><br>
+
+        <input
+            type="text"
+            name="member1_rashi"
+            placeholder="Rashi"
+            required
+        >
+
+
+        <h3>Member 2</h3>
+
+        <input
+            type="text"
+            name="member2_name"
+            placeholder="Full Name"
+        >
+
+        <br><br>
+
+        <input
+            type="text"
+            name="member2_gotra"
+            placeholder="Gotra"
+        >
+
+        <br><br>
+
+        <input
+            type="text"
+            name="member2_nakshatra"
+            placeholder="Nakshatra"
+        >
+
+        <br><br>
+
+        <input
+            type="text"
+            name="member2_rashi"
+            placeholder="Rashi"
+        >
+
+
+        <h3>Member 3</h3>
+
+        <input
+            type="text"
+            name="member3_name"
+            placeholder="Full Name"
+        >
+
+        <br><br>
+
+        <input
+            type="text"
+            name="member3_gotra"
+            placeholder="Gotra"
+        >
+
+        <br><br>
+
+        <input
+            type="text"
+            name="member3_nakshatra"
+            placeholder="Nakshatra"
+        >
+
+        <br><br>
+
+        <input
+            type="text"
+            name="member3_rashi"
+            placeholder="Rashi"
+        >
+
+
+        <h3>Member 4</h3>
+
+        <input
+            type="text"
+            name="member4_name"
+            placeholder="Full Name"
+        >
+
+        <br><br>
+
+        <input
+            type="text"
+            name="member4_gotra"
+            placeholder="Gotra"
+        >
+
+        <br><br>
+
+        <input
+            type="text"
+            name="member4_nakshatra"
+            placeholder="Nakshatra"
+        >
+
+        <br><br>
+
+        <input
+            type="text"
+            name="member4_rashi"
+            placeholder="Rashi"
+        >
+
+        <br><br>
+
+        <button type="submit">
+            CONTINUE TO PAYMENT →
+        </button>
+
+    </form>
+
+</body>
+</html>

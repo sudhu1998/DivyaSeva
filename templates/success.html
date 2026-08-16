@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Booking Confirmation - Divya Seva</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5ead2;
+            color: #3b1608;
+        }
+
+        .header {
+            background: #5b1f0f;
+            color: white;
+            text-align: center;
+            padding: 35px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 50px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .success {
+            text-align: center;
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .details {
+            line-height: 2;
+            font-size: 17px;
+        }
+
+        .note {
+            margin-top: 25px;
+            padding: 15px;
+            background: #fff4d6;
+            border-radius: 5px;
+        }
+
+        .home-button {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 14px 30px;
+            background: #d9a441;
+            color: #3b1608;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>Divya Seva</h1>
+    <p>Nagapanchami Seva</p>
+</div>
+
+<div class="container">
+
+    <div class="success">
+        Registration Successful
+    </div>
+
+    <div class="details">
+
+        <p>
+            <strong>Booking ID:</strong>
+            {{ booking.id }}
+        </p>
+
+        <p>
+            <strong>Name:</strong>
+            {{ booking.full_name }}
+        </p>
+
+        <p>
+            <strong>Seva:</strong>
+            {{ booking.package.name }}
+        </p>
+
+        <p>
+            <strong>Amount:</strong>
+            ₹{{ booking.amount }}
+        </p>
+
+    </div>
+
+    <div class="note">
+        <strong>Payment Status:</strong> Pending
+
+        <br><br>
+
+        Your registration has been saved successfully.
+        Payment will be completed through the secure payment gateway.
+    </div>
+
+    <a href="{% url 'home' %}" class="home-button">
+        BACK TO HOME
+    </a>
+
+</div>
+
+</body>
+</html>

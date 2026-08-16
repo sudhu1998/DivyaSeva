@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Individual Registration - Divya Seva</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5ead2;
+            color: #3b1608;
+        }
+
+        .header {
+            background: #5b1f0f;
+            color: white;
+            text-align: center;
+            padding: 35px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 38px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 45px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        .description {
+            color: #555;
+            margin-bottom: 25px;
+        }
+
+        .packages {
+            background: #fff4d6;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .package {
+            margin: 12px 0;
+            font-size: 17px;
+        }
+
+        .package input {
+            margin-right: 10px;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #ddd;
+            margin: 30px 0;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #d9a441;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 15px;
+            background: #d9a441;
+            color: #3b1608;
+            border: none;
+            border-radius: 5px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-button:hover {
+            background: #f0c15a;
+        }
+
+        .required {
+            color: #b00000;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+
+    <h1>Divya Seva</h1>
+
+    <p>Individual Seva Registration</p>
+
+</div>
+
+
+<div class="container">
+
+    <h2>Register for Nagapanchami Seva</h2>
+
+    <p class="description">
+        Please enter your details carefully to register for the
+        Nagapanchami Seva.
+    </p>
+
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+
+        <div class="packages">
+
+            <h3>Select Seva Package</h3>
+
+            {% for package in packages %}
+
+                <div class="package">
+
+                    <label>
+
+                        <input
+                            type="radio"
+                            name="package"
+                            value="{{ package.id }}"
+                            required
+                        >
+
+                        {{ package.name }} -
+                        ₹{{ package.price }}
+
+                    </label>
+
+                </div>
+
+            {% empty %}
+
+                <p>No seva packages are currently available.</p>
+
+            {% endfor %}
+
+        </div>
+
+
+        <hr>
+
+
+        <label for="full_name">
+            Full Name <span class="required">*</span>
+        </label>
+
+        <input
+            type="text"
+            id="full_name"
+            name="full_name"
+            placeholder="Enter your full name"
+            required
+        >
+
+
+        <label for="gotra">
+            Gotra <span class="required">*</span>
+        </label>
+
+        <input
+            type="text"
+            id="gotra"
+            name="gotra"
+            placeholder="Enter your gotra"
+            required
+        >
+
+
+        <label for="nakshatra">
+            Nakshatra <span class="required">*</span>
+        </label>
+
+        <input
+            type="text"
+            id="nakshatra"
+            name="nakshatra"
+            placeholder="Enter your nakshatra"
+            required
+        >
+
+
+        <label for="rashi">
+            Rashi <span class="required">*</span>
+        </label>
+
+        <input
+            type="text"
+            id="rashi"
+            name="rashi"
+            placeholder="Enter your rashi"
+            required
+        >
+
+
+        <label for="mobile">
+            Mobile Number <span class="required">*</span>
+        </label>
+
+        <input
+            type="tel"
+            id="mobile"
+            name="mobile"
+            placeholder="Enter 10-digit mobile number"
+            pattern="[0-9]{10}"
+            maxlength="10"
+            required
+        >
+
+
+        <label for="email">
+            Email <span class="required">*</span>
+        </label>
+
+        <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Enter your email address"
+            required
+        >
+
+
+        <label for="address">
+            Address <span class="required">*</span>
+        </label>
+
+        <textarea
+            id="address"
+            name="address"
+            rows="5"
+            placeholder="Enter your complete address"
+            required
+        ></textarea>
+
+
+        <button
+            type="submit"
+            class="submit-button"
+        >
+            CONTINUE TO PAYMENT →
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+
+</html>
