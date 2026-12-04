@@ -1,0 +1,128 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Varamahalakshmi Pooja - Divya Seva</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <nav class="navbar">
+
+        <a href="{% url 'home' %}" class="logo">
+            <img src="{% static 'images/logo.png' %}"
+                 alt="Divya Seva Logo"
+                 style="height:50px; vertical-align:middle;">
+            Divya Seva
+        </a>
+
+        <div class="nav-links">
+            <a href="{% url 'home' %}">HOME</a>
+            <a href="{% url 'sevas' %}">SEVAS</a>
+            <a href="{% url 'poojas' %}">POOJAS</a>
+        </div>
+
+    </nav>
+
+
+    <!-- VARA MAHALAKSHMI DETAILS -->
+
+    <section style="
+        background:#4b170c;
+        color:white;
+        padding:70px 8%;
+    ">
+
+        <div style="
+            max-width:1200px;
+            margin:auto;
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:50px;
+            align-items:center;
+        ">
+
+            <!-- CORRECT SEVA IMAGE -->
+
+            <div>
+                <img
+                    src="{% static 'images/varamahalakshmi.jpg' %}"
+                    alt="Varamahalakshmi Pooja"
+                    style="
+                        width:100%;
+                        border-radius:12px;
+                        display:block;
+                    "
+                >
+            </div>
+
+
+            <!-- DETAILS -->
+
+            <div>
+
+                <p style="color:#e5b73b;">
+                    AUSPICIOUS SPECIAL
+                </p>
+
+                <h1 style="
+                    font-family:Georgia,serif;
+                    font-size:48px;
+                    margin:10px 0;
+                ">
+                    Varamahalakshmi Pooja
+                </h1>
+
+                <p style="font-size:18px;">
+                    Participate in the sacred Varamahalakshmi Pooja
+                    and receive divine blessings for prosperity,
+                    happiness and well-being.
+                </p>
+
+                <h2 style="
+                    color:#e5b73b;
+                    font-size:32px;
+                    margin:25px 0;
+                ">
+                    ₹501
+                </h2>
+
+                <p>
+                    ✓ Traditional Varamahalakshmi Pooja
+                </p>
+
+                <p>
+                    ✓ Performed on behalf of the devotee
+                </p>
+
+                <p>
+                    ✓ Divine blessings
+                </p>
+
+
+                <a href="{% url 'individual' %}"
+                   class="home-book-button"
+                   style="margin-top:25px;">
+
+                    BOOK SEVA NOW →
+                    
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</body>
+</html>

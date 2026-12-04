@@ -1,0 +1,790 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Book Temple Seva (Division A) — DivyaSeva{% endblock %}
+
+{% block content %}
+<style>
+    .wizard-wrap {
+        max-width: 900px;
+        margin: 40px auto 80px;
+        padding: 0 20px;
+    }
+
+    .wizard-banner {
+        background: var(--forest-green);
+        color: var(--warm-ivory);
+        padding: 30px;
+        border-radius: 8px 8px 0 0;
+        border-bottom: 3px solid var(--antique-gold);
+    }
+
+    .wizard-banner h1 {
+        font-size: 30px;
+        color: #FFFFFF;
+        margin: 0 0 6px;
+    }
+
+    .wizard-banner p {
+        font-size: 14px;
+        color: #D6CBBA;
+        margin: 0;
+    }
+
+    /* Stepper Progress Bar */
+    .stepper-bar {
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-top: none;
+        padding: 20px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        overflow-x: auto;
+    }
+
+    .step-indicator {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #8C7B6B;
+        white-space: nowrap;
+    }
+
+    .step-indicator.active {
+        color: var(--forest-green);
+        font-weight: 700;
+    }
+
+    .step-circle {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #EAE3D5;
+        color: #555555;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .step-indicator.active .step-circle {
+        background: var(--forest-green);
+        color: #FFFFFF;
+    }
+
+    /* Form Container */
+    .wizard-content {
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-top: none;
+        border-radius: 0 0 8px 8px;
+        padding: 40px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.04);
+    }
+
+    .section-title {
+        font-size: 20px;
+        color: var(--forest-green);
+        border-bottom: 2px solid var(--antique-gold);
+        padding-bottom: 8px;
+        margin-top: 0;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #443B33;
+        margin-bottom: 6px;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1px solid #D6CBBA;
+        border-radius: 4px;
+        font-family: inherit;
+        font-size: 14px;
+        color: var(--charcoal);
+        background: #FAFAFA;
+        box-sizing: border-box;
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+        border-color: var(--antique-gold);
+        outline: none;
+        background: #FFFFFF;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .form-row-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 15px;
+    }
+
+    .field-error {
+        color: #DC3545;
+        font-size: 12.5px;
+        margin-top: 4px;
+        display: block;
+    }
+
+    /* Seva Highlight Box */
+    .seva-summary-box {
+        background: var(--warm-ivory);
+        border: 1px solid #E2D7C5;
+        border-radius: 6px;
+        padding: 20px;
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .seva-summary-info h3 {
+        margin: 0 0 5px;
+        color: var(--forest-green);
+        font-size: 22px;
+    }
+
+    .seva-summary-info p {
+        margin: 0;
+        font-size: 14px;
+        color: #6B5B4E;
+    }
+
+    .seva-price-tag {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--forest-green);
+        text-align: right;
+    }
+
+    /* Family Members Formset Box */
+    .family-members-box {
+        background: #FDFBF7;
+        border: 1px solid #EADCC8;
+        border-radius: 6px;
+        padding: 20px;
+        margin-top: 25px;
+        margin-bottom: 25px;
+    }
+
+    .family-row {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 12px;
+        background: #FFFFFF;
+        padding: 10px;
+        border-radius: 4px;
+        border: 1px solid #E9DFCE;
+    }
+
+    .family-row > div {
+        min-width: 0;
+    }
+
+    .family-row input, .family-row select {
+        min-width: 0;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .btn-remove-row {
+        background: none;
+        border: none;
+        color: #DC3545;
+        font-size: 18px;
+        cursor: pointer;
+        padding: 4px 8px;
+    }
+
+    .btn-add-family {
+        background: none;
+        border: 1px dashed var(--forest-green);
+        color: var(--forest-green);
+        padding: 8px 16px;
+        border-radius: 4px;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-add-family:hover {
+        background: var(--forest-green);
+        color: #FFFFFF;
+    }
+
+    /* Prasadam Toggle Box */
+    .prasadam-box {
+        background: #F9F6F0;
+        border: 1px solid #E2D7C5;
+        border-radius: 6px;
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--forest-green);
+        cursor: pointer;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+
+    /* Review Card */
+    .review-panel {
+        background: #FDFBF7;
+        border: 2px solid var(--antique-gold);
+        border-radius: 6px;
+        padding: 25px;
+        margin-top: 30px;
+        margin-bottom: 30px;
+    }
+
+    .review-line {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-size: 14.5px;
+        color: #4A4A4A;
+    }
+
+    .review-total {
+        border-top: 2px solid var(--antique-gold);
+        padding-top: 14px;
+        margin-top: 14px;
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--forest-green);
+    }
+
+    .btn-confirm-reservation {
+        display: block;
+        width: 100%;
+        background: var(--antique-gold);
+        color: #1A0D08;
+        padding: 15px;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-confirm-reservation:hover {
+        background: #D6B36D;
+        transform: translateY(-1px);
+    }
+
+    @media (max-width: 750px) {
+        .form-row, .form-row-3 {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+        .family-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="wizard-wrap">
+
+    <div class="wizard-banner">
+        <h1>Book Temple Seva (Division A)</h1>
+        <p>Direct Archana, Abhishekam, and Homam offerings at verified partner shrines in Mysuru & Bengaluru</p>
+    </div>
+
+    <div class="stepper-bar">
+        <div class="step-indicator active">
+            <span class="step-circle">1</span> Seva Details
+        </div>
+        <div class="step-indicator active">
+            <span class="step-circle">2</span> Sacred Date
+        </div>
+        <div class="step-indicator active">
+            <span class="step-circle">3</span> Devotee Sankalpa
+        </div>
+        <div class="step-indicator active">
+            <span class="step-circle">4</span> 15-Min Reservation
+        </div>
+    </div>
+
+    <div class="wizard-content">
+
+        <!-- Preselected Seva Overview -->
+        {% if seva %}
+        <div class="seva-summary-box">
+            <div class="seva-summary-info">
+                <span style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--forest-green); letter-spacing: 0.5px;">
+                    {{ seva.get_category_display }}
+                </span>
+                <h3>{{ seva.title }}</h3>
+                <p>📍 <strong>{{ seva.temple.name }}</strong> ({{ seva.temple.city.name }}){% if seva.temple.deity %} • Presiding Deity: <strong>{{ seva.temple.deity }}</strong>{% endif %} • ⏱ ~{{ seva.duration_minutes }} Mins{% if seva.includes_video_recording %} • 🎥 Sacred Video Included{% endif %}</p>
+            </div>
+            <div>
+                <div class="seva-price-tag" id="basePriceDisplay" data-price="{{ seva.base_price }}">
+                    ₹{{ seva.base_price }}
+                </div>
+                <div style="font-size: 12px; color: #7A6F65; text-align: right;">Base Seva Offering</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <form method="POST" id="bookingForm" action="{% if seva %}{% url 'book_seva' seva.id %}{% else %}{% url 'book_seva' %}{% endif %}">
+            {% csrf_token %}
+
+            {% if not seva %}
+            <!-- Step 1: Selection Dropdowns if no Seva was preselected -->
+            <h3 class="section-title">1. Select City, Temple & Seva</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="select_city">Service City *</label>
+                    <select id="select_city" name="city_id" required onchange="filterTemples()">
+                        <option value="">Select Operating City</option>
+                        {% for city in cities %}
+                            <option value="{{ city.id }}">{{ city.name }}, Karnataka</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="select_temple">Select Verified Temple *</label>
+                    <select id="select_temple" name="temple_id" required onchange="filterSevas()">
+                        <option value="">Select Partner Temple</option>
+                        {% for temple in temples %}
+                            <option value="{{ temple.id }}" data-city="{{ temple.city_id }}">{{ temple.name }} ({{ temple.city.name }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="select_seva">Select Religious Seva *</label>
+                <select id="select_seva" name="seva_id" required onchange="onSevaSelected()">
+                    <option value="">Select Seva</option>
+                    {% for s in all_sevas %}
+                        <option value="{{ s.id }}" data-temple="{{ s.temple_id }}" data-city="{{ s.temple.city_id }}" data-price="{{ s.base_price }}" data-prasad="{{ s.is_prasad_available }}" data-prasad-fee="{{ s.prasad_extra_charge }}">
+                            {{ s.title }} — ₹{{ s.base_price }} ({{ s.temple.name }})
+                        </option>
+                    {% endfor %}
+                </select>
+                <div id="sevaEmptyNotice" style="display: none; margin-top: 10px; background: #FFF8E6; border: 1px solid #E9D39D; color: #7C5B12; padding: 11px 14px; border-radius: 4px; font-size: 13.5px;">
+                    No sevas are currently available at this temple. Please check again later.
+                </div>
+            </div>
+            <div id="dynamicSevaCard" class="seva-summary-box" style="display: none;">
+                <div class="seva-summary-info">
+                    <span id="dynSevaCat" style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--forest-green);"></span>
+                    <h3 id="dynSevaTitle"></h3>
+                    <p id="dynSevaMeta"></p>
+                    <p id="dynSevaDesc" style="margin-top: 6px; font-size: 13px; color: #555;"></p>
+                </div>
+                <div>
+                    <div class="seva-price-tag" id="dynSevaPrice">₹0.00</div>
+                    <div style="font-size: 12px; color: #7A6F65; text-align: right;">Base Seva Offering</div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Step 2: Date Selection -->
+            <h3 class="section-title">2. Select Auspicious Seva Date</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id_service_date">Preferred Date *</label>
+                    <input type="date" name="service_date" id="id_service_date" min="{{ min_date }}" value="{{ form.service_date.value|default:'' }}" required onchange="checkTempleAvailability()">
+                    {% if form.service_date.errors %}<span class="field-error">{{ form.service_date.errors.0 }}</span>{% endif %}
+                </div>
+                <div class="form-group" style="display: flex; flex-direction: column; justify-content: flex-end;">
+                    <div id="quotaStatusBanner" style="background: #FDFBF7; border: 1px solid #D6CBBA; border-radius: 4px; padding: 11px 14px; font-size: 13.5px; color: #555;">
+                        ℹ️ Select a Seva and preferred date to verify live slot quota (15-minute lock once submitted).
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Primary Devotee Sankalpa Details -->
+            <h3 class="section-title">3. Primary Devotee (Karta) Sankalpa Details</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id_full_name">Primary Devotee Full Name *</label>
+                    <input type="text" name="full_name" id="id_full_name" value="{{ form.full_name.value|default:'' }}" placeholder="Name in which Sankalpa is offered" required>
+                    {% if form.full_name.errors %}<span class="field-error">{{ form.full_name.errors.0 }}</span>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="id_gotra">Gotra *</label>
+                    <input type="text" name="gotra" id="id_gotra" value="{{ form.gotra.value|default:'' }}" placeholder="e.g. Kashyapa, Bharadwaja, Shiva Gotra" required>
+                    {% if form.gotra.errors %}<span class="field-error">{{ form.gotra.errors.0 }}</span>{% endif %}
+                </div>
+            </div>
+
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label for="id_nakshatra">Janma Nakshatra</label>
+                    <select name="nakshatra" id="id_nakshatra">
+                        {% for code, label in nakshatra_choices %}
+                            <option value="{{ code }}" {% if form.nakshatra.value == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="id_rashi">Rashi (Zodiac)</label>
+                    <select name="rashi" id="id_rashi">
+                        {% for code, label in rashi_choices %}
+                            <option value="{{ code }}" {% if form.rashi.value == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="id_mobile">WhatsApp Mobile *</label>
+                    <input type="tel" name="mobile" id="id_mobile" value="{{ form.mobile.value|default:'' }}" placeholder="10-digit mobile" required>
+                    {% if form.mobile.errors %}<span class="field-error">{{ form.mobile.errors.0 }}</span>{% endif %}
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id_email">Email Address *</label>
+                    <input type="email" name="email" id="id_email" value="{{ form.email.value|default:'' }}" placeholder="Confirmation and updates sent here" required>
+                    {% if form.email.errors %}<span class="field-error">{{ form.email.errors.0 }}</span>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="id_address">Devotee Residential Address</label>
+                    <input type="text" name="address" id="id_address" value="{{ form.address.value|default:'' }}" placeholder="City, Area">
+                </div>
+            </div>
+
+            <!-- Optional Additional Family Members -->
+            <div class="family-members-box">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <div>
+                        <strong style="color: var(--forest-green); font-size: 15px;">Additional Family Members for Sankalpa (Optional)</strong>
+                        <div style="font-size: 12.5px; color: #666;">Add spouse, children, or parents to be included in the archana invocation.</div>
+                    </div>
+                    <button type="button" class="btn-add-family" onclick="addFamilyRow()">+ Add Family Member</button>
+                </div>
+                <div id="familyContainer">
+                    <!-- Dynamic family rows inserted here -->
+                </div>
+            </div>
+
+            <!-- Step 4: Optional Sacred Prasadam Delivery -->
+            <div class="prasadam-box" id="prasadamSectionBox" style="{% if seva and not seva.is_prasad_available %}display: none;{% endif %}">
+                <label class="checkbox-label" for="id_includes_prasad">
+                    <input type="checkbox" name="includes_prasad" id="id_includes_prasad" {% if form.includes_prasad.value %}checked{% endif %} onchange="togglePrasadam(this.checked)">
+                    <span>
+                        Opt for Sacred Prasadam Dispatch (+₹<span id="prasadFeeDisplay">{% if seva %}{{ seva.prasad_extra_charge }}{% else %}0.00{% endif %}</span>)
+                    </span>
+                </label>
+                <div id="prasadamDeliverySection" style="margin-top: 15px; display: {% if form.includes_prasad.value %}block{% else %}none{% endif %};">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="id_delivery_address">Postal Delivery Address with Pincode *</label>
+                        <textarea name="delivery_address" id="id_delivery_address" rows="2" placeholder="Full postal address for courier delivery of blessed kumkuma & prasadam">{{ form.delivery_address.value|default:'' }}</textarea>
+                        {% if form.delivery_address.errors %}<span class="field-error">{{ form.delivery_address.errors.0 }}</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="id_special_instructions">Special Prayer Intentions (Optional)</label>
+                <textarea name="special_instructions" id="id_special_instructions" rows="2" placeholder="Special intention (e.g. Birthday, Wedding Anniversary, Health, Education)">{{ form.special_instructions.value|default:'' }}</textarea>
+            </div>
+
+            <!-- Review Summary Panel -->
+            <div class="review-panel">
+                <div class="review-line">
+                    <span>Selected City &amp; Temple</span>
+                    <span id="summaryLocation">{% if seva %}{{ seva.temple.city.name }} — {{ seva.temple.name }}{% else %}Not selected{% endif %}</span>
+                </div>
+                <div class="review-line">
+                    <span>Selected Seva</span>
+                    <span id="summarySevaTitle">{% if seva %}{{ seva.title }}{% else %}Not selected{% endif %}</span>
+                </div>
+                <div class="review-line">
+                    <span>Preferred Date</span>
+                    <span id="summarySevaDate">Not selected</span>
+                </div>
+                <div class="review-line">
+                    <span>Devotees Included</span>
+                    <span id="summaryDevoteeCount">Primary Karta + 0 Family Members</span>
+                </div>
+                <div class="review-line">
+                    <span>Base Seva Offering (Server-Calculated)</span>
+                    <span id="summaryBasePrice">₹{% if seva %}{{ seva.base_price }}{% else %}0.00{% endif %}</span>
+                </div>
+                <div class="review-line" id="summaryPrasadLine" style="display: {% if form.includes_prasad.value %}flex{% else %}none{% endif %};">
+                    <span>Prasadam Courier &amp; Packaging</span>
+                    <span id="summaryPrasadFee">+₹{% if seva %}{{ seva.prasad_extra_charge }}{% else %}0.00{% endif %}</span>
+                </div>
+                <div class="review-line review-total">
+                    <span>Total Dakshina</span>
+                    <span id="summaryTotalPrice">₹{% if seva %}{{ seva.base_price }}{% else %}0.00{% endif %}</span>
+                </div>
+                <div style="font-size: 12.5px; color: #7A6F65; margin-top: 10px;">
+                    ⏱ Submitting creates a <strong>15-minute temporary reservation lock</strong> in PostgreSQL with a unique reference number. Totals are recalculated strictly on the server.
+                </div>
+            </div>
+
+            <button type="submit" id="submitSevaBtn" class="btn-confirm-reservation">
+                Confirm 15-Minute Seva Reservation →
+            </button>
+        </form>
+
+    </div>
+
+</div>
+{{ wizard_catalog_data|json_script:"wizard-catalog-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const catalogDataEl = document.getElementById('wizard-catalog-data');
+    const catalogData = catalogDataEl ? JSON.parse(catalogDataEl.textContent) : { temples: [], sevas: [] };
+    const fixedSevaId = {% if seva %}{{ seva.id }}{% else %}null{% endif %};
+    const templeAvailUrl = "{% url 'api_temple_availability' %}";
+
+    var basePrice = parseFloat("{{ seva.base_price|default:'0' }}") || 0;
+    var prasadCharge = parseFloat("{{ seva.prasad_extra_charge|default:'0' }}") || 0;
+    var prasadAvailable = {% if seva %}{{ seva.is_prasad_available|yesno:"true,false" }}{% else %}false{% endif %};
+
+    function filterTemples() {
+        var citySel = document.getElementById('select_city');
+        var templeSel = document.getElementById('select_temple');
+        var sevaSel = document.getElementById('select_seva');
+        if (!citySel || !templeSel) return;
+
+        var selectedCityId = citySel.value;
+        templeSel.innerHTML = '<option value="">Select Partner Temple</option>';
+
+        var matchedTemples = catalogData.temples.filter(function(t) {
+            return !selectedCityId || String(t.city_id) === String(selectedCityId);
+        });
+
+        matchedTemples.forEach(function(t) {
+            var opt = document.createElement('option');
+            opt.value = t.id;
+            opt.textContent = t.name + ' (' + t.city_name + ')';
+            templeSel.appendChild(opt);
+        });
+
+        if (sevaSel) {
+            sevaSel.value = '';
+        }
+        filterSevas();
+    }
+
+    function filterSevas() {
+        var templeSel = document.getElementById('select_temple');
+        var sevaSel = document.getElementById('select_seva');
+        var emptyNotice = document.getElementById('sevaEmptyNotice');
+        if (!sevaSel) return;
+
+        var selectedTempleId = templeSel ? templeSel.value : '';
+        var selectedCityId = document.getElementById('select_city') ? document.getElementById('select_city').value : '';
+
+        sevaSel.innerHTML = '<option value="">Select Seva</option>';
+        var matchedSevas = catalogData.sevas.filter(function(s) {
+            if (selectedTempleId) return String(s.temple_id) === String(selectedTempleId);
+            if (selectedCityId) return String(s.city_id) === String(selectedCityId);
+            return true;
+        });
+
+        matchedSevas.forEach(function(s) {
+            var opt = document.createElement('option');
+            opt.value = s.id;
+            opt.textContent = s.title + ' — ₹' + s.price.toFixed(2);
+            sevaSel.appendChild(opt);
+        });
+
+        if (selectedTempleId && matchedSevas.length === 0) {
+            if (emptyNotice) emptyNotice.style.display = 'block';
+            sevaSel.disabled = true;
+        } else {
+            if (emptyNotice) emptyNotice.style.display = 'none';
+            sevaSel.disabled = false;
+        }
+
+        onSevaSelected();
+    }
+
+    function onSevaSelected() {
+        var sevaSel = document.getElementById('select_seva');
+        var dynCard = document.getElementById('dynamicSevaCard');
+        var prasadBox = document.getElementById('prasadamSectionBox');
+        var prasadChk = document.getElementById('id_includes_prasad');
+
+        var selectedSeva = null;
+        if (sevaSel && sevaSel.value) {
+            selectedSeva = catalogData.sevas.find(function(s) {
+                return String(s.id) === String(sevaSel.value);
+            }) || null;
+        }
+
+        if (selectedSeva) {
+            basePrice = selectedSeva.price || 0;
+            prasadAvailable = !!selectedSeva.is_prasad_available;
+            prasadCharge = prasadAvailable ? (selectedSeva.prasad_extra_charge || 0) : 0;
+
+            var templeObj = catalogData.temples.find(function(t) { return String(t.id) === String(selectedSeva.temple_id); });
+            if (dynCard) {
+                document.getElementById('dynSevaCat').textContent = selectedSeva.category;
+                document.getElementById('dynSevaTitle').textContent = selectedSeva.title;
+                var meta = '📍 ' + (templeObj ? templeObj.name + ' (' + templeObj.city_name + ')' : '') + ' • ⏱ ~' + selectedSeva.duration + ' Mins';
+                if (selectedSeva.includes_video_recording) meta += ' • 🎥 Sacred Video Included';
+                document.getElementById('dynSevaMeta').textContent = meta;
+                document.getElementById('dynSevaDesc').textContent = selectedSeva.description || '';
+                document.getElementById('dynSevaPrice').textContent = '₹' + basePrice.toFixed(2);
+                dynCard.style.display = 'flex';
+            }
+            document.getElementById('summaryLocation').textContent = templeObj ? (templeObj.city_name + ' — ' + templeObj.name) : 'Selected Temple';
+            document.getElementById('summarySevaTitle').textContent = selectedSeva.title;
+        } else if (!fixedSevaId) {
+            basePrice = 0;
+            prasadAvailable = false;
+            prasadCharge = 0;
+            if (dynCard) dynCard.style.display = 'none';
+            var cityText = (document.getElementById('select_city') && document.getElementById('select_city').selectedIndex > 0)
+                ? document.getElementById('select_city').options[document.getElementById('select_city').selectedIndex].text.replace(', Karnataka', '')
+                : '';
+            var templeText = (document.getElementById('select_temple') && document.getElementById('select_temple').selectedIndex > 0)
+                ? document.getElementById('select_temple').options[document.getElementById('select_temple').selectedIndex].text
+                : '';
+            document.getElementById('summaryLocation').textContent = (cityText || templeText) ? (cityText + (templeText ? ' — ' + templeText : '')) : 'Not selected';
+            document.getElementById('summarySevaTitle').textContent = 'Not selected';
+        }
+
+        if (prasadBox && !fixedSevaId) {
+            prasadBox.style.display = prasadAvailable ? 'block' : 'none';
+            if (!prasadAvailable && prasadChk) {
+                prasadChk.checked = false;
+                togglePrasadam(false);
+            }
+        }
+        var feeDisp = document.getElementById('prasadFeeDisplay');
+        if (feeDisp) feeDisp.textContent = prasadCharge.toFixed(2);
+        document.getElementById('summaryBasePrice').textContent = '₹' + basePrice.toFixed(2);
+        document.getElementById('summaryPrasadFee').textContent = '+₹' + prasadCharge.toFixed(2);
+        updateTotal();
+        checkTempleAvailability();
+    }
+
+    function checkTempleAvailability() {
+        var sevaId = fixedSevaId || (document.getElementById('select_seva') ? document.getElementById('select_seva').value : '');
+        var dateInput = document.getElementById('id_service_date');
+        var banner = document.getElementById('quotaStatusBanner');
+        var submitBtn = document.getElementById('submitSevaBtn');
+        var dateSummary = document.getElementById('summarySevaDate');
+
+        var dateVal = dateInput ? dateInput.value : '';
+        if (dateSummary) dateSummary.textContent = dateVal || 'Not selected';
+        if (!banner || !sevaId || !dateVal) return;
+
+        banner.textContent = '⏳ Checking real-time temple quota for ' + dateVal + '...';
+        fetch(templeAvailUrl + '?seva_id=' + encodeURIComponent(sevaId) + '&date=' + encodeURIComponent(dateVal))
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.available) {
+                    banner.style.background = '#E8F5E9';
+                    banner.style.borderColor = '#A5D6A7';
+                    banner.style.color = '#1B5E20';
+                    banner.textContent = '✓ Available: ' + data.remaining + ' of ' + data.max_bookings + ' daily slot(s) open on ' + dateVal + '.';
+                    if (submitBtn) submitBtn.disabled = false;
+                } else {
+                    banner.style.background = '#FDF2F2';
+                    banner.style.borderColor = '#F5C6CB';
+                    banner.style.color = '#721C24';
+                    banner.textContent = '✕ Unavailable on ' + dateVal + '. Please select another date.';
+                    if (submitBtn) submitBtn.disabled = true;
+                }
+            })
+            .catch(function() {
+                banner.textContent = 'ℹ️ Daily temple quotas are verified on server submission.';
+            });
+    }
+
+    function togglePrasadam(checked) {
+        var section = document.getElementById('prasadamDeliverySection');
+        var prasadLine = document.getElementById('summaryPrasadLine');
+        var addrField = document.getElementById('id_delivery_address');
+        if (section) section.style.display = checked ? 'block' : 'none';
+        if (prasadLine) prasadLine.style.display = checked ? 'flex' : 'none';
+        if (addrField) addrField.required = !!checked;
+        updateTotal();
+    }
+
+    function updateTotal() {
+        var isPrasad = document.getElementById('id_includes_prasad') ? document.getElementById('id_includes_prasad').checked : false;
+        var total = basePrice + (isPrasad && prasadAvailable ? prasadCharge : 0);
+        var totalEl = document.getElementById('summaryTotalPrice');
+        if (totalEl) totalEl.textContent = '₹' + total.toFixed(2);
+    }
+
+    function updateDevoteeCount() {
+        var rows = document.querySelectorAll('#familyContainer .family-row').length;
+        var el = document.getElementById('summaryDevoteeCount');
+        if (el) el.textContent = 'Primary Karta + ' + rows + ' Family Member' + (rows === 1 ? '' : 's');
+    }
+
+    function addFamilyRow() {
+        var container = document.getElementById('familyContainer');
+        var div = document.createElement('div');
+        div.className = 'family-row';
+        div.innerHTML = `
+            <div><input type="text" name="family_name[]" placeholder="Family Member Name" required></div>
+            <div><input type="text" name="family_rel[]" placeholder="Relationship"></div>
+            <div><input type="text" name="family_gotra[]" placeholder="Gotra"></div>
+            <div><input type="text" name="family_nakshatra[]" placeholder="Nakshatra"></div>
+            <div><input type="text" name="family_rashi[]" placeholder="Rashi"></div>
+            <div><button type="button" class="btn-remove-row" onclick="this.closest('.family-row').remove(); updateDevoteeCount();">✕</button></div>
+        `;
+        container.appendChild(div);
+        updateDevoteeCount();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if (!fixedSevaId) {
+            filterTemples();
+        } else {
+            updateTotal();
+            checkTempleAvailability();
+        }
+        var bookingForm = document.getElementById('bookingForm');
+        var submitBtn = document.getElementById('submitSevaBtn');
+        if (bookingForm && submitBtn) {
+            bookingForm.addEventListener('submit', function() {
+                submitBtn.disabled = true;
+                submitBtn.dataset.originalText = submitBtn.textContent;
+                submitBtn.textContent = 'Reserving Slot... Please Wait';
+            });
+        }
+    });
+</script>
+{% endblock %}

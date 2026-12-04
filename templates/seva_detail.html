@@ -1,0 +1,507 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ seva.title }} — {{ seva.temple.name }}, {{ seva.temple.city.name }} | DivyaSeva{% endblock %}
+
+{% block content %}
+<style>
+    .detail-banner {
+        background: linear-gradient(rgba(24, 61, 50, 0.94), rgba(26, 13, 8, 0.96)),
+                    url("{% static 'images/tirupathi.jpg' %}") center/cover no-repeat;
+        color: var(--warm-ivory);
+        padding: 40px 5% 50px;
+        border-bottom: 3px solid var(--antique-gold);
+    }
+
+    .breadcrumb-nav {
+        max-width: 1200px;
+        margin: 0 auto 20px;
+        font-size: 13px;
+        color: #D6CBBA;
+    }
+
+    .breadcrumb-nav a {
+        color: var(--antique-gold);
+        text-decoration: none;
+    }
+
+    .breadcrumb-nav a:hover {
+        text-decoration: underline;
+    }
+
+    .detail-banner-content {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .detail-badge-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    .badge-category {
+        background: var(--antique-gold);
+        color: #1A0D08;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 4px 10px;
+        border-radius: 3px;
+    }
+
+    .badge-city {
+        background: rgba(255, 255, 255, 0.15);
+        color: #FFFFFF;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 3px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .badge-verified {
+        background: rgba(40, 167, 69, 0.2);
+        color: #75E095;
+        border: 1px solid #28A745;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 3px;
+    }
+
+    .detail-banner h1 {
+        font-size: 38px;
+        color: #FFFFFF;
+        margin: 0 0 10px;
+        line-height: 1.2;
+    }
+
+    .temple-subtitle {
+        font-size: 18px;
+        color: #F8E7C0;
+        margin: 0;
+    }
+
+    /* Main Container */
+    .detail-container {
+        max-width: 1200px;
+        margin: 40px auto 80px;
+        padding: 0 20px;
+        display: grid;
+        grid-template-columns: 1.8fr 1fr;
+        gap: 40px;
+        align-items: start;
+    }
+
+    /* Left Column */
+    .detail-section {
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-radius: 8px;
+        padding: 30px;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .detail-section h2 {
+        font-size: 24px;
+        color: var(--forest-green);
+        border-bottom: 2px solid var(--antique-gold);
+        padding-bottom: 10px;
+        margin-top: 0;
+        margin-bottom: 20px;
+    }
+
+    .detail-section p {
+        color: #333333;
+        font-size: 15px;
+        line-height: 1.8;
+        margin-bottom: 16px;
+    }
+
+    .ritual-steps {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .ritual-step-item {
+        display: flex;
+        gap: 15px;
+        background: var(--warm-ivory);
+        padding: 15px 20px;
+        border-radius: 6px;
+        border-left: 4px solid var(--antique-gold);
+    }
+
+    .step-number {
+        background: var(--forest-green);
+        color: #FFFFFF;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+
+    .step-text h4 {
+        margin: 0 0 5px;
+        font-size: 16px;
+        color: var(--forest-green);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .step-text p {
+        margin: 0;
+        font-size: 13.5px;
+        color: #555555;
+    }
+
+    .temple-card-detail {
+        background: #FBF9F5;
+        border: 1px solid #E2D7C5;
+        border-radius: 8px;
+        padding: 24px;
+        margin-top: 20px;
+    }
+
+    .temple-card-detail h3 {
+        color: var(--forest-green);
+        font-size: 20px;
+        margin-top: 0;
+        margin-bottom: 8px;
+    }
+
+    .temple-meta-line {
+        font-size: 14px;
+        color: #6B5B4E;
+        margin-bottom: 6px;
+    }
+
+    /* Right Column: Pricing & Booking Card */
+    .booking-sidebar-card {
+        background: #FFFFFF;
+        border: 2px solid var(--antique-gold);
+        border-radius: 8px;
+        padding: 30px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+        position: sticky;
+        top: 90px;
+    }
+
+    .price-headline {
+        border-bottom: 1px solid #E9DFCE;
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .price-label {
+        font-size: 13px;
+        color: #8C7B6B;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .price-amount {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 42px;
+        font-weight: 700;
+        color: var(--forest-green);
+        line-height: 1;
+    }
+
+    .price-subtext {
+        font-size: 13px;
+        color: #6B5B4E;
+        margin-top: 8px;
+    }
+
+    .key-features-list {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 25px;
+    }
+
+    .key-features-list li {
+        padding: 10px 0;
+        border-bottom: 1px dashed #EDE5D8;
+        font-size: 14px;
+        color: #3B322C;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .key-features-list li:last-child {
+        border-bottom: none;
+    }
+
+    .key-features-list li span.icon {
+        color: var(--antique-gold);
+        font-weight: bold;
+        font-size: 16px;
+    }
+
+    .btn-book-primary {
+        display: block;
+        width: 100%;
+        background: var(--antique-gold);
+        color: #1A0D08;
+        text-align: center;
+        padding: 14px 20px;
+        font-size: 16px;
+        font-weight: 700;
+        border-radius: 6px;
+        text-decoration: none;
+        box-sizing: border-box;
+        transition: background 0.2s, transform 0.1s;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-book-primary:hover {
+        background: #D6B36D;
+        transform: translateY(-1px);
+    }
+
+    .guarantee-note {
+        margin-top: 20px;
+        font-size: 12.5px;
+        color: #7A6F65;
+        text-align: center;
+        line-height: 1.5;
+        border-top: 1px solid #F0EAE1;
+        padding-top: 15px;
+    }
+
+    .helpdesk-box {
+        margin-top: 25px;
+        background: var(--warm-ivory);
+        border: 1px solid #E2D7C5;
+        border-radius: 6px;
+        padding: 15px;
+        text-align: center;
+    }
+
+    .helpdesk-box h5 {
+        margin: 0 0 6px;
+        font-size: 14px;
+        color: var(--forest-green);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .helpdesk-box a {
+        color: var(--forest-green);
+        font-weight: 700;
+        font-size: 15px;
+        text-decoration: none;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--forest-green);
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        margin-bottom: 25px;
+    }
+
+    .back-link:hover {
+        color: var(--antique-gold);
+    }
+
+    @media (max-width: 900px) {
+        .detail-container {
+            grid-template-columns: 1fr;
+        }
+        .booking-sidebar-card {
+            position: static;
+        }
+    }
+</style>
+
+<!-- Banner Header -->
+<div class="detail-banner">
+    <div class="breadcrumb-nav">
+        <a href="{% url 'home' %}">Home</a> &gt; 
+        <a href="{% url 'sevas' %}">Temple Sevas</a> &gt; 
+        <a href="{% url 'sevas' %}?city={{ seva.temple.city.id }}">{{ seva.temple.city.name }}</a> &gt; 
+        <span>{{ seva.title }}</span>
+    </div>
+
+    <div class="detail-banner-content">
+        <div class="detail-badge-group">
+            <span class="badge-category">{{ seva.get_category_display }}</span>
+            <span class="badge-city">📍 {{ seva.temple.city.name }}</span>
+            {% if seva.temple.is_verified %}
+            <span class="badge-verified">✓ Verified Partner Temple</span>
+            {% endif %}
+            <span class="badge-city">⏱ {{ seva.duration_minutes }} Minutes</span>
+        </div>
+        <h1>{{ seva.title }}</h1>
+        <p class="temple-subtitle">Offered at <strong>{{ seva.temple.name }}</strong> (Deity: {{ seva.temple.deity }})</p>
+    </div>
+</div>
+
+<!-- Main Details Section -->
+<div class="detail-container">
+
+    <!-- Left Content Column -->
+    <div class="detail-left">
+        <a href="{% url 'sevas' %}" class="back-link">← Back to Temple Sevas Directory</a>
+
+        <!-- Description Section -->
+        <div class="detail-section">
+            <h2>About This Seva</h2>
+            <p>{{ seva.description|linebreaks }}</p>
+
+            {% if seva.significance %}
+            <h3 style="color: var(--forest-green); font-size: 18px; margin-top: 25px; margin-bottom: 10px;">Spiritual Significance & Benefits</h3>
+            <p>{{ seva.significance|linebreaks }}</p>
+            {% endif %}
+        </div>
+
+        <!-- How it is Performed Section -->
+        <div class="detail-section">
+            <h2>How DivyaSeva Performs This Ritual</h2>
+            <p>
+                Every Seva booked through DivyaSeva is executed with strict adherence to Agama and Vedic rituals by qualified temple priests. 
+                Even if you are unable to visit in person, your devotion and prayer are solemnly presented through traditional Sankalpa.
+            </p>
+
+            <div class="ritual-steps">
+                <div class="ritual-step-item">
+                    <div class="step-number">1</div>
+                    <div class="step-text">
+                        <h4>Sankalpa with Your Family Details</h4>
+                        <p>The temple purohits invoke the names, Gotra, Nakshatra, and Rashi of you and your registered family members before commencement.</p>
+                    </div>
+                </div>
+
+                <div class="ritual-step-item">
+                    <div class="step-number">2</div>
+                    <div class="step-text">
+                        <h4>Vedic Mantras & Offerings</h4>
+                        <p>Sacred archana, flower garlands, abhisheka dravyas, and divine naivedya are offered strictly according to temple traditions.</p>
+                    </div>
+                </div>
+
+                <div class="ritual-step-item">
+                    <div class="step-number">3</div>
+                    <div class="step-text">
+                        <h4>Completion Notification &amp; Proof of Seva</h4>
+                        {% if seva.includes_video_recording %}
+                        <p>Receive digital completion confirmation, sacred video recording of the ritual, and an official WhatsApp intimation once the seva is successfully concluded.</p>
+                        {% else %}
+                        <p>Receive digital completion confirmation and an official WhatsApp intimation once the seva is successfully concluded at the temple.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if seva.is_prasad_available %}
+                <div class="ritual-step-item">
+                    <div class="step-number">4</div>
+                    <div class="step-text">
+                        <h4>Sacred Prasadam Delivery</h4>
+                        <p>Consecrated Kumkuma, Vibhooti, Akshata, and dry prasadam are hygienically packed and dispatched directly to your residential address.</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Temple Information -->
+        <div class="detail-section">
+            <h2>Temple & Sanctum Sanctorum</h2>
+            <div class="temple-card-detail">
+                <h3>{{ seva.temple.name }}</h3>
+                <div class="temple-meta-line"><strong>Presiding Deity:</strong> {{ seva.temple.deity }}</div>
+                <div class="temple-meta-line"><strong>City:</strong> {{ seva.temple.city.name }}</div>
+                {% if seva.temple.service_area %}
+                <div class="temple-meta-line"><strong>Area / Locality:</strong> {{ seva.temple.service_area.name }}</div>
+                {% endif %}
+                <div class="temple-meta-line"><strong>Address:</strong> {{ seva.temple.address }}</div>
+
+                {% if seva.temple.description %}
+                <p style="margin-top: 15px; font-size: 14px; color: #444444;">
+                    {{ seva.temple.description }}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Sidebar Column: Pricing & Booking -->
+    <div class="detail-right">
+        <div class="booking-sidebar-card">
+            <div class="price-headline">
+                <div class="price-label">Seva Dakshina / Offering</div>
+                <div class="price-amount">₹{{ seva.base_price }}</div>
+                <div class="price-subtext">Inclusive of temple offering & ritual preparation</div>
+            </div>
+
+            <ul class="key-features-list">
+                <li>
+                    <span class="icon">✓</span>
+                    <span><strong>Dedicated Sankalpa</strong> with Family Gotra</span>
+                </li>
+                <li>
+                    <span class="icon">✓</span>
+                    <span><strong>Duration:</strong> Approx. {{ seva.duration_minutes }} mins</span>
+                </li>
+                <li>
+                    <span class="icon">✓</span>
+                    <span><strong>Venue:</strong> {{ seva.temple.name }}</span>
+                </li>
+                <li>
+                    <span class="icon">✓</span>
+                    <span><strong>Prasadam:</strong> 
+                        {% if seva.is_prasad_available %}
+                            Available (+₹{{ seva.prasad_extra_charge }})
+                        {% else %}
+                            Sanctum Offering
+                        {% endif %}
+                    </span>
+                </li>
+                <li>
+                    <span class="icon">✓</span>
+                    <span><strong>Updates:</strong> Real-time WhatsApp Notification</span>
+                </li>
+            </ul>
+
+            <a href="{% url 'book_seva' seva.id %}" class="btn-book-primary">
+                Book This Seva Online →
+            </a>
+
+            <div class="guarantee-note">
+                🔒 <strong>100% Authentic Vedic Ritual</strong><br>
+                Conducted by certified temple archakas adhering strictly to Agamic procedures.<br>
+                <a href="{% url 'refund' %}" style="color: var(--forest-green); font-weight: 600; text-decoration: underline; display: inline-block; margin-top: 6px;">View Cancellation &amp; Refund Policy</a>
+            </div>
+
+            <div class="helpdesk-box">
+                <h5>Need Assistance with Dates or Muhurtham?</h5>
+                <p style="font-size: 13px; color: #555; margin: 0 0 8px;">Our devotional coordinators are available daily from 7:00 AM to 9:00 PM.</p>
+                <a href="https://wa.me/91{{ DIVYASEVA_CONTACT_PHONE_RAW|default:'9590714597' }}?text=Namaskara,%20I%20would%20like%20to%20know%20more%20about%20booking%20{{ seva.title|urlencode }}%20at%20{{ seva.temple.name|urlencode }}." target="_blank">
+                    💬 WhatsApp {{ DIVYASEVA_CONTACT_PHONE|default:"+91 95907 14597" }}
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

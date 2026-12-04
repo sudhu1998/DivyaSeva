@@ -1,0 +1,482 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout & Secure Payment — {{ booking.reference_id }} | DivyaSeva{% endblock %}
+
+{% block content %}
+<style>
+    .checkout-wrap {
+        max-width: 900px;
+        margin: 40px auto 80px;
+        padding: 0 20px;
+    }
+
+    .checkout-card {
+        background: #FFFFFF;
+        border: 1px solid #E5DCCE;
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        overflow: hidden;
+    }
+
+    .checkout-head {
+        background: linear-gradient(135deg, var(--forest-green), var(--muted-emerald));
+        color: #FFFFFF;
+        padding: 28px 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 3px solid var(--antique-gold);
+    }
+
+    .checkout-head h1 {
+        font-size: 26px;
+        margin: 0 0 6px;
+        color: #FFFFFF;
+        font-family: 'Cormorant Garamond', serif;
+    }
+
+    .checkout-ref {
+        font-size: 13px;
+        color: #D6CBBA;
+        letter-spacing: 1px;
+    }
+
+    .timer-badge {
+        background: rgba(255,255,255,0.15);
+        border: 1px solid var(--antique-gold);
+        padding: 8px 16px;
+        border-radius: 6px;
+        text-align: right;
+    }
+
+    .timer-badge span {
+        display: block;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--antique-gold);
+    }
+
+    .timer-clock {
+        font-size: 22px;
+        font-weight: 700;
+        font-family: monospace;
+        color: #FFFFFF;
+    }
+
+    .checkout-body {
+        padding: 32px;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    .service-box {
+        background: #FAF7EF;
+        border: 1px solid #EAE1D1;
+        border-radius: 6px;
+        padding: 20px;
+    }
+
+    .service-box h3 {
+        font-size: 18px;
+        color: var(--forest-green);
+        margin: 0 0 12px;
+        font-family: 'Cormorant Garamond', serif;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13.5px;
+        padding: 6px 0;
+        border-bottom: 1px solid #EFE8DA;
+        color: #554A42;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .pricing-box {
+        background: #FFFFFF;
+        border: 1px solid #D6CBBA;
+        border-radius: 6px;
+        padding: 20px;
+    }
+
+    .pricing-box h3 {
+        font-size: 18px;
+        color: var(--forest-green);
+        margin: 0 0 15px;
+        font-family: 'Cormorant Garamond', serif;
+    }
+
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        padding: 8px 0;
+        color: #6B5B4E;
+    }
+
+    .price-total {
+        display: flex;
+        justify-content: space-between;
+        font-size: 18px;
+        font-weight: 700;
+        padding-top: 14px;
+        margin-top: 10px;
+        border-top: 2px dashed #D6CBBA;
+        color: var(--forest-green);
+    }
+
+    .price-amount {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 28px;
+        color: #9E7422;
+    }
+
+    .payment-action-area {
+        background: #FAF7EF;
+        border-top: 1px solid #EAE1D1;
+        padding: 24px 32px;
+        text-align: center;
+    }
+
+    .btn-pay {
+        background: linear-gradient(135deg, var(--antique-gold), #A37E38);
+        color: #1A0D08;
+        border: none;
+        padding: 16px 40px;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(198, 161, 91, 0.35);
+        transition: transform 0.2s, box-shadow 0.2s;
+        letter-spacing: 1px;
+    }
+
+    .btn-pay:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(198, 161, 91, 0.5);
+    }
+
+    .btn-pay:disabled {
+        background: #C5BCAD;
+        color: #726255;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    .security-notice {
+        margin-top: 16px;
+        font-size: 12px;
+        color: #726255;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Status Overlays */
+    .status-panel {
+        display: none;
+        padding: 20px;
+        border-radius: 6px;
+        margin-top: 20px;
+        text-align: left;
+    }
+
+    .status-processing {
+        background: #E8F4FD;
+        border: 1px solid #B8DCF5;
+        color: #0E5C94;
+    }
+
+    .status-exception {
+        background: #FFF9E6;
+        border: 1px solid #F0D078;
+        color: #8C6200;
+    }
+
+    .status-error {
+        background: #FDF2F2;
+        border: 1px solid #F8B4B4;
+        color: #9B1C1C;
+    }
+
+    @media (max-width: 768px) {
+        .details-grid {
+            grid-template-columns: 1fr;
+        }
+        .checkout-head {
+            flex-direction: column;
+            gap: 15px;
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="checkout-wrap">
+    <div class="checkout-card">
+        <!-- Header with Countdown -->
+        <div class="checkout-head">
+            <div>
+                <h1>Complete Your Devotional Offering</h1>
+                <div class="checkout-ref">REFERENCE: <strong>{{ booking.reference_id }}</strong></div>
+            </div>
+            <div class="timer-badge">
+                <span>Temporary Reservation</span>
+                <div class="timer-clock" id="countdownClock">--:--</div>
+            </div>
+        </div>
+
+        <div class="checkout-body">
+            {% if is_expired %}
+            <div class="status-panel status-error" style="display: block; margin-bottom: 25px;">
+                <h4 style="margin: 0 0 6px;">Reservation Expired</h4>
+                <p style="margin: 0; font-size: 13.5px;">
+                    The 15-minute temporary reservation lock for this booking has expired. The date quota or priest time-slot has been released.
+                    Please return to the catalog to choose an available date.
+                </p>
+                <div style="margin-top: 12px;">
+                    {% if booking.division == 'TEMPLE_SEVA' %}
+                    <a href="{% url 'sevas' %}" class="btn-pay" style="display: inline-block; text-decoration: none; padding: 8px 18px; font-size: 13px;">Browse Temple Sevas</a>
+                    {% else %}
+                    <a href="{% url 'poojas' %}" class="btn-pay" style="display: inline-block; text-decoration: none; padding: 8px 18px; font-size: 13px;">Browse Home Poojas</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="details-grid">
+                <!-- Service & Sankalpa Dossier -->
+                <div class="service-box">
+                    <h3>Service Details</h3>
+                    <div class="info-row">
+                        <span>Division</span>
+                        <strong>{{ booking.get_division_display }}</strong>
+                    </div>
+                    {% if booking.division == 'TEMPLE_SEVA' and booking.temple_detail %}
+                    <div class="info-row">
+                        <span>Temple</span>
+                        <strong>{{ booking.temple_detail.temple_seva.temple.name }}</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Seva</span>
+                        <strong>{{ booking.temple_detail.temple_seva.title }}</strong>
+                    </div>
+                    {% elif booking.division == 'HOME_POOJA' and booking.home_pooja_detail %}
+                    <div class="info-row">
+                        <span>Home Pooja</span>
+                        <strong>{{ booking.home_pooja_detail.home_pooja.title }}</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Venue Address</span>
+                        <strong>{{ booking.home_pooja_detail.service_address|truncatewords:6 }}</strong>
+                    </div>
+                    {% endif %}
+                    <div class="info-row">
+                        <span>City & Date</span>
+                        <strong>{{ booking.city.name }} — {{ booking.service_date }}</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Devotee Name</span>
+                        <strong>{{ booking.full_name }}</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Gotra / Nakshatra</span>
+                        <strong>{{ booking.gotra }} / {{ booking.nakshatra }}</strong>
+                    </div>
+                </div>
+
+                <!-- Pricing Snapshot Box -->
+                <div class="pricing-box">
+                    <h3>Verified Amount</h3>
+                    <div class="price-row">
+                        <span>Base Offering</span>
+                        <span>₹{{ booking.base_amount }}</span>
+                    </div>
+                    {% if booking.extra_amount > 0 %}
+                    <div class="price-row">
+                        <span>Prasadam Delivery</span>
+                        <span>₹{{ booking.extra_amount }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="price-total">
+                        <span>Total Payable</span>
+                        <span class="price-amount">₹{{ booking.total_amount }}</span>
+                    </div>
+                    <p style="font-size: 11px; color: #8A7B6D; margin: 10px 0 0; text-align: center;">
+                        Calculated strictly server-side from PostgreSQL.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Status Alerts Area -->
+            <div id="processingPanel" class="status-panel status-processing">
+                <h4 style="margin: 0 0 6px;">Verifying Payment with Gateway...</h4>
+                <p style="margin: 0; font-size: 13.5px;">
+                    Please do not close or refresh this tab. We are verifying the cryptographic HMAC signature with Razorpay...
+                </p>
+            </div>
+
+            <div id="exceptionPanel" class="status-panel status-exception">
+                <h4 style="margin: 0 0 6px;">Payment Received — Under Manual Review</h4>
+                <p id="exceptionMessage" style="margin: 0; font-size: 13.5px;"></p>
+                <div style="margin-top: 12px;">
+                    <a href="tel:+91{{ DIVYASEVA_CONTACT_PHONE_RAW|default:'9590714597' }}" style="font-weight: 700; color: #8C6200;">Contact Support: {{ DIVYASEVA_CONTACT_PHONE|default:"+91 95907 14597" }}</a>
+                </div>
+            </div>
+
+            <div id="errorPanel" class="status-panel status-error">
+                <h4 style="margin: 0 0 6px;">Payment Verification Failed</h4>
+                <p id="errorMessage" style="margin: 0; font-size: 13.5px;"></p>
+                <div style="margin-top: 12px;">
+                    <button type="button" onclick="location.reload()" class="btn-pay" style="padding: 6px 14px; font-size: 12px;">Retry Checkout</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment CTA Area -->
+        <div class="payment-action-area">
+            {% if not is_expired and order_data %}
+            <button type="button" id="payButton" class="btn-pay">
+                PAY ₹{{ booking.total_amount }} VIA RAZORPAY
+            </button>
+            {% elif order_error %}
+            <div style="color: #9B1C1C; margin-bottom: 15px; font-size: 14px;">
+                {{ order_error }}
+            </div>
+            <button type="button" disabled class="btn-pay">CHECKOUT UNAVAILABLE</button>
+            {% else %}
+            <button type="button" disabled class="btn-pay">RESERVATION EXPIRED</button>
+            {% endif %}
+
+            <div class="security-notice">
+                <span>🔒 256-Bit SSL Encrypted</span> • 
+                <span>{% if is_live_razorpay %}Razorpay Live Checkout{% else %}Razorpay Test Mode{% endif %}</span> • 
+                <span>Authentic Devotional Services</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Razorpay Checkout Script -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+{% if order_data %}
+{{ order_data|json_script:"razorpay-order-data" }}
+{% endif %}
+
+<script>
+    // 15-Minute Countdown Timer
+    let remainingSeconds = {{ remaining_seconds|default:0 }};
+    const clockEl = document.getElementById('countdownClock');
+    const payBtn = document.getElementById('payButton');
+
+    function updateClock() {
+        if (remainingSeconds <= 0) {
+            clockEl.innerText = "00:00 (Expired)";
+            clockEl.style.color = "#FFB3B3";
+            if (payBtn) {
+                payBtn.disabled = true;
+                payBtn.innerText = "RESERVATION EXPIRED";
+            }
+            return;
+        }
+        const m = Math.floor(remainingSeconds / 60);
+        const s = remainingSeconds % 60;
+        clockEl.innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        remainingSeconds--;
+    }
+    updateClock();
+    const timerInterval = setInterval(updateClock, 1000);
+
+    // Razorpay Integration
+    const orderDataEl = document.getElementById('razorpay-order-data');
+    const orderData = orderDataEl ? JSON.parse(orderDataEl.textContent) : null;
+
+    if (orderData && payBtn) {
+        payBtn.addEventListener('click', function() {
+            if (remainingSeconds <= 0) {
+                alert("Your 15-minute temporary reservation has expired. Please select a fresh date.");
+                return;
+            }
+
+            const options = {
+                key: orderData.key_id,
+                amount: orderData.amount,
+                currency: orderData.currency,
+                name: "DivyaSeva",
+                description: orderData.description,
+                order_id: orderData.order_id,
+                handler: function(response) {
+                    // Hide Pay Button and show Processing
+                    payBtn.style.display = 'none';
+                    document.getElementById('processingPanel').style.display = 'block';
+
+                    // Verify signature server-side
+                    fetch("{% url 'api_verify_checkout' %}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': '{{ csrf_token }}'
+                        },
+                        body: JSON.stringify({
+                            razorpay_order_id: response.razorpay_order_id,
+                            razorpay_payment_id: response.razorpay_payment_id,
+                            razorpay_signature: response.razorpay_signature
+                        })
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        document.getElementById('processingPanel').style.display = 'none';
+                        if (data.success && data.status === 'CONFIRMED') {
+                            window.location.href = data.redirect_url;
+                        } else if (data.status === 'EXCEPTION_LATE_PAYMENT') {
+                            document.getElementById('exceptionPanel').style.display = 'block';
+                            document.getElementById('exceptionMessage').innerText = data.message;
+                        } else {
+                            document.getElementById('errorPanel').style.display = 'block';
+                            document.getElementById('errorMessage').innerText = data.error || data.message || "Payment verification failed.";
+                        }
+                    })
+                    .catch(err => {
+                        document.getElementById('processingPanel').style.display = 'none';
+                        document.getElementById('errorPanel').style.display = 'block';
+                        document.getElementById('errorMessage').innerText = "Network communication error while verifying payment signature.";
+                    });
+                },
+                prefill: {
+                    name: orderData.customer_name,
+                    email: orderData.customer_email,
+                    contact: orderData.customer_mobile
+                },
+                theme: {
+                    color: "#183D32"
+                },
+                modal: {
+                    ondismiss: function() {
+                        document.getElementById('errorPanel').style.display = 'block';
+                        document.getElementById('errorMessage').innerText = "Checkout closed before payment completion. Your 15-minute temporary slot hold remains active until the timer expires — click Pay to retry.";
+                    }
+                }
+            };
+
+            const rzp = new Razorpay(options);
+            rzp.on('payment.failed', function(response) {
+                document.getElementById('errorPanel').style.display = 'block';
+                document.getElementById('errorMessage').innerText = "Payment failed: " + response.error.description;
+            });
+            rzp.open();
+        });
+    }
+</script>
+{% endblock %}

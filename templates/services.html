@@ -1,0 +1,306 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Devotional Services Directory — Temple Sevas & Home Poojas | DivyaSeva{% endblock %}
+
+{% block content %}
+<style>
+    .services-banner {
+        background: linear-gradient(rgba(24, 61, 50, 0.94), rgba(26, 13, 8, 0.96)),
+                    url("{% static 'images/tirupathi.jpg' %}") center/cover no-repeat;
+        color: var(--warm-ivory);
+        padding: 60px 5%;
+        text-align: center;
+        border-bottom: 3px solid var(--antique-gold);
+    }
+
+    .services-banner h1 {
+        font-size: 42px;
+        color: #FFFFFF;
+        margin-bottom: 12px;
+    }
+
+    .services-banner p {
+        font-size: 16px;
+        color: #D6CBBA;
+        max-width: 720px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    .services-container {
+        max-width: 1150px;
+        margin: 50px auto 80px;
+        padding: 0 20px;
+    }
+
+    /* Dual Cards */
+    .division-split-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 35px;
+        margin-bottom: 60px;
+    }
+
+    .division-box {
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-radius: 8px;
+        padding: 35px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        position: relative;
+    }
+
+    .division-box-a {
+        border-top: 5px solid var(--forest-green);
+    }
+
+    .division-box-b {
+        border-top: 5px solid var(--antique-gold);
+    }
+
+    .div-badge {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .badge-a { color: var(--forest-green); }
+    .badge-b { color: var(--antique-gold); }
+
+    .division-box h2 {
+        font-size: 28px;
+        color: var(--forest-green);
+        margin: 0 0 12px;
+    }
+
+    .division-box p {
+        font-size: 14.5px;
+        color: #555555;
+        line-height: 1.7;
+        margin-bottom: 20px;
+    }
+
+    .service-checklist {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 25px;
+    }
+
+    .service-checklist li {
+        padding: 8px 0;
+        font-size: 13.5px;
+        color: #443B33;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px dashed #EDE5D8;
+    }
+
+    .service-checklist li:last-child {
+        border-bottom: none;
+    }
+
+    .btn-division-cta {
+        display: block;
+        text-align: center;
+        padding: 12px 20px;
+        border-radius: 4px;
+        font-weight: 700;
+        font-size: 14px;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .btn-cta-a {
+        background: var(--forest-green);
+        color: #FFFFFF;
+    }
+
+    .btn-cta-a:hover {
+        background: var(--muted-emerald);
+    }
+
+    .btn-cta-b {
+        background: var(--antique-gold);
+        color: #1A0D08;
+    }
+
+    .btn-cta-b:hover {
+        background: #D6B36D;
+    }
+
+    /* Comparison Table */
+    .comparison-wrap {
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-radius: 8px;
+        padding: 35px;
+        margin-bottom: 60px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    }
+
+    .comparison-wrap h3 {
+        font-size: 26px;
+        color: var(--forest-green);
+        margin-top: 0;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .comp-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    .comp-table th {
+        background: #F4EFE6;
+        color: var(--forest-green);
+        font-weight: 700;
+        padding: 14px 18px;
+        text-align: left;
+        border-bottom: 2px solid var(--antique-gold);
+    }
+
+    .comp-table td {
+        padding: 14px 18px;
+        border-bottom: 1px solid #EDE5D8;
+        color: #4A4A4A;
+    }
+
+    .comp-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .comp-table td strong {
+        color: #1A0D08;
+    }
+
+    @media (max-width: 900px) {
+        .division-split-grid {
+            grid-template-columns: 1fr;
+        }
+        .comp-table {
+            display: block;
+            overflow-x: auto;
+        }
+    }
+</style>
+
+<!-- Banner Header -->
+<div class="services-banner">
+    <h1>Our Devotional Services</h1>
+    <p>
+        DivyaSeva operates two distinct, specialized service divisions designed to serve every aspect of your spiritual journey with dignity, tradition, and devotion.
+    </p>
+</div>
+
+<!-- Main Container -->
+<div class="services-container">
+
+    <!-- Dual Divisions Split -->
+    <div class="division-split-grid">
+
+        <!-- Division A -->
+        <div class="division-box division-box-a">
+            <div>
+                <span class="div-badge badge-a">DIVISION A</span>
+                <h2>Temple Sevas</h2>
+                <p>
+                    Perform sacred archana, abhishekam, and special homams at historic partner temples in Mysuru and Bengaluru without physical distance becoming an obstacle to divine grace.
+                </p>
+
+                <ul class="service-checklist">
+                    <li>✓ <strong>Archana Seva</strong> — Name, Gotra & Nakshatra sankalpa</li>
+                    <li>✓ <strong>Abhishekam</strong> — Sacred bathing with panchamrita & milk</li>
+                    <li>✓ <strong>Homam & Havan</strong> — Chandi, Sudarshana, Maha Mrityunjaya</li>
+                    <li>✓ <strong>Festival Specials</strong> — Navaratri, Shivaratri, Varamahalakshmi</li>
+                    <li>✓ <strong>Prasadam Delivery</strong> — Consecrated offerings to your home</li>
+                </ul>
+            </div>
+
+            <a href="{% url 'sevas' %}" class="btn-division-cta btn-cta-a">
+                Browse Temple Sevas Directory →
+            </a>
+        </div>
+
+        <!-- Division B -->
+        <div class="division-box division-box-b">
+            <div>
+                <span class="div-badge badge-b">DIVISION B</span>
+                <h2>Home Poojas & Purohit Services</h2>
+                <p>
+                    Certified Vedic Purohits arrive at your doorstep in Mysuru or Bengaluru to solemnize auspicious life milestones, housewarmings, and sacred family observances.
+                </p>
+
+                <ul class="service-checklist">
+                    <li>✓ <strong>Griha Pravesha</strong> — Housewarming, Vastu Pooja & Navagraha</li>
+                    <li>✓ <strong>Samskaras</strong> — Namakarana, Annaprashana, Upanayana rituals</li>
+                    <li>✓ <strong>Shanti & Homas</strong> — Ayushya, Ganapathi, Mrityunjaya Homa</li>
+                    <li>✓ <strong>Festival Poojas</strong> — Satyanarayana Vrata, Deepavali Lakshmi</li>
+                    <li>✓ <strong>Samagri Support</strong> — Detailed checklist or complete kit delivered</li>
+                </ul>
+            </div>
+
+            <a href="{% url 'poojas' %}" class="btn-division-cta btn-cta-b">
+                Browse Home Poojas Directory →
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Comparative Table -->
+    <div class="comparison-wrap">
+        <h3>How Our Divisions Differ</h3>
+        <table class="comp-table">
+            <thead>
+                <tr>
+                    <th>Service Dimension</th>
+                    <th>Division A: Temple Sevas</th>
+                    <th>Division B: Home Poojas</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Ritual Venue</strong></td>
+                    <td>Conducted at sanctified partner temples</td>
+                    <td>Conducted at devotee's residence or designated venue</td>
+                </tr>
+                <tr>
+                    <td><strong>Officiating Priest</strong></td>
+                    <td>Authorized temple archakas & trust priests</td>
+                    <td>Assigned Veda Pathashala certified Vedic Purohits</td>
+                </tr>
+                <tr>
+                    <td><strong>Devotee Participation</strong></td>
+                    <td>Remote Sankalpa invocation or in-person darshan</td>
+                    <td>In-person family participation under Purohit's direct guidance</td>
+                </tr>
+                <tr>
+                    <td><strong>Samagri Arrangement</strong></td>
+                    <td>Provided entirely by temple trust</td>
+                    <td>Customer arranges via checklist OR requests DivyaSeva kit</td>
+                </tr>
+                <tr>
+                    <td><strong>Sacred Prasadam</strong></td>
+                    <td>Dispatched via hygienic postal/courier packaging</td>
+                    <td>Consecrated on-site and shared with family and guests</td>
+                </tr>
+                <tr>
+                    <td><strong>Service Locations</strong></td>
+                    <td>Partner shrines in Mysuru, Bengaluru & Cauvery belt</td>
+                    <td>Doorstep coverage across all localities of Mysuru & Bengaluru</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

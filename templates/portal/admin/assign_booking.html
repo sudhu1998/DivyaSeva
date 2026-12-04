@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Assign Priest to {{ booking.reference_id }} | DivyaSeva{% endblock %}
+
+{% block content %}
+<style>
+    .portal-wrap { background: #FDFBF7; min-height: 85vh; padding: 40px 20px; }
+    .portal-container { max-width: 950px; margin: 0 auto; }
+    .grid-box { display: grid; grid-template-columns: 1.2fr 1fr; gap: 25px; }
+    .card-box {
+        background: #FFFFFF; border: 1px solid #E9DFCE; border-radius: 8px; padding: 25px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 25px;
+    }
+    .card-box h3 {
+        margin: 0 0 15px; font-size: 18px; color: var(--forest-green); border-bottom: 1px solid #E2D7C5; padding-bottom: 8px;
+    }
+    .meta-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .meta-table td { padding: 8px 0; border-bottom: 1px dashed #EDE5D8; }
+    .meta-table td.label-col { width: 40%; color: #7A6F65; font-weight: 600; }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 4px; }
+    .form-group select, .form-group textarea, .form-group input {
+        width: 100%; padding: 9px 12px; border: 1px solid #D6CBBA; border-radius: 4px; font-size: 13.5px; box-sizing: border-box;
+    }
+    .btn-submit {
+        background: var(--forest-green); color: #FFF; padding: 12px 20px; border-radius: 4px;
+        font-weight: 700; border: none; cursor: pointer; width: 100%; font-size: 14.5px;
+    }
+    .btn-submit:hover { background: var(--muted-emerald); }
+    .warning-box {
+        background: #FFF3CD; border-left: 4px solid #856404; padding: 12px 15px; border-radius: 4px;
+        margin-bottom: 20px; font-size: 13px; color: #856404; line-height: 1.5;
+    }
+    @media (max-width: 800px) { .grid-box { grid-template-columns: 1fr; } }
+</style>
+
+<div class="portal-wrap">
+    <div class="portal-container">
+        
+        <div style="margin-bottom: 15px;">
+            <a href="{% url 'admin_assignments_dashboard' %}" style="color: var(--forest-green); text-decoration: none; font-weight: 600; font-size: 13.5px;">
+                ← Back to Home Pooja Dispatch Board
+            </a>
+        </div>
+
+        <div style="margin-bottom: 25px; border-bottom: 2px solid var(--antique-gold); padding-bottom: 15px;">
+            <h1 style="margin: 0; font-size: 24px; color: var(--forest-green);">
+                Assign Vedic Priest to Booking: {{ booking.reference_id }}
+            </h1>
+            <div style="font-size: 14px; color: #7A6F65; margin-top: 4px;">
+                {{ booking.home_pooja_detail.home_pooja.title }} • {{ booking.city.name }}
+            </div>
+        </div>
+
+        <div class="grid-box">
+            <!-- Left: Devotee & Service Dossier -->
+            <div>
+                <div class="card-box">
+                    <h3>Sacred Ritual & Venue Details</h3>
+                    <table class="meta-table">
+                        <tbody>
+                            <tr>
+                                <td class="label-col">Primary Devotee (Karta)</td>
+                                <td><strong>{{ booking.full_name }}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="label-col">Contact Number</td>
+                                <td>{{ booking.mobile }}</td>
+                            </tr>
+                            <tr>
+                                <td class="label-col">Scheduled Date & Time</td>
+                                <td>
+                                    {{ booking.service_date|date:"D, d M Y" }} at 
+                                    <strong>{{ booking.service_time|time:"h:i A"|default:"08:00 AM" }}</strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="label-col">Residential Venue</td>
+                                <td>
+                                    {{ booking.home_pooja_detail.service_address }}<br>
+                                    <span style="font-size: 12px; color: #777;">
+                                        Landmark: {{ booking.home_pooja_detail.landmark|default:"None" }} • PIN: {{ booking.home_pooja_detail.pincode }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="label-col">Sankalpa Astrologicals</td>
+                                <td>
+                                    Gotra: {{ booking.gotra|default:"Shiva Gotra" }}<br>
+                                    Nakshatra: {{ booking.nakshatra|default:"Not specified" }}
+                                    {% if booking.rashi %}({{ booking.rashi }}){% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="label-col">Payment Status</td>
+                                <td>
+                                    {% if booking.payment_status == 'PAID' %}
+                                        <span style="color: #155724; font-weight: 700;">✓ Verified Paid (₹{{ booking.total_amount }})</span>
+                                    {% else %}
+                                        <span style="color: #856404; font-weight: 700;">⚠️ Unpaid ({{ booking.payment_status }})</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Assignment History for this booking -->
+                {% if booking.assignments.exists %}
+                <div class="card-box">
+                    <h3>Prior Dispatches for this Booking</h3>
+                    <ul style="font-size: 13px; line-height: 1.8; padding-left: 20px; color: #555;">
+                        {% for asg in booking.assignments.all %}
+                        <li>
+                            Pandit {{ asg.priest.full_name }} — 
+                            <strong>{{ asg.get_status_display }}</strong> on {{ asg.assigned_at|date:"d M, h:i A" }}
+                            {% if asg.rejection_reason %}
+                                <div style="color: #721C24;">Reason: {{ asg.rejection_reason }}</div>
+                            {% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Right: Priest Selection Form -->
+            <div>
+                <div class="card-box">
+                    <h3>Select Qualified Vedic Priest</h3>
+
+                    {% if booking.payment_status != 'PAID' %}
+                    <div class="warning-box">
+                        🔒 <strong>Payment Eligibility Guard Active:</strong><br>
+                        This booking has payment status '{{ booking.payment_status }}'. Production policy requires verified payments before priest assignment.
+                        If you are an administrator testing the workflow, check the payment override box below and provide an audit reason.
+                    </div>
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="id_priest">Candidate Vedic Purohits ({{ booking.city.name }}):</label>
+                            {{ form.priest }}
+                            {% for err in form.priest.errors %}
+                                <span style="color: #DC3545; font-size: 12px;">{{ err }}</span>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_notes">Administrative Instructions for Priest:</label>
+                            {{ form.notes }}
+                        </div>
+
+                        {% if booking.payment_status != 'PAID' %}
+                        <div style="background: #FDFBF7; border: 1px dashed #D6CBBA; padding: 12px; border-radius: 6px; margin-bottom: 15px;">
+                            <label style="font-size: 13px; font-weight: 600; color: #856404; display: flex; align-items: center; gap: 8px;">
+                                {{ form.force_unpaid_override }}
+                                Authorized Admin Override
+                            </label>
+                            <div style="margin-top: 8px;">
+                                <label style="font-size: 12px; color: #555;">Document Audit Reason:</label>
+                                {{ form.override_reason }}
+                                {% for err in form.override_reason.errors %}
+                                    <span style="color: #DC3545; font-size: 12px;">{{ err }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <button type="submit" class="btn-submit">
+                            Dispatch & Confirm Assignment
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

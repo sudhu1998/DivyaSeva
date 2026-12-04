@@ -1,6 +1,14 @@
 VENV/
 __pycache__/
 *.pyc
+*.log
+*.dump
+backups/
 db.sqlite3
+*.sqlite3
+*.zip
 .env
 .vscode/
+private_media/
+media/
+staticfiles/

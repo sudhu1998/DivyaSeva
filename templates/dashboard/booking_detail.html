@@ -1,0 +1,715 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Booking {{ booking.reference_id }} — DivyaSeva{% endblock %}
+
+{% block content %}
+<style>
+    .booking-detail-wrap {
+        max-width: 1050px;
+        margin: 40px auto 80px;
+        padding: 0 20px;
+    }
+
+    .b-banner {
+        background: var(--forest-green);
+        color: var(--warm-ivory);
+        padding: 30px;
+        border-radius: 8px 8px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+        border-bottom: 3px solid var(--antique-gold);
+    }
+
+    .b-banner h1 {
+        font-size: 28px;
+        color: #FFFFFF;
+        margin: 0 0 6px;
+    }
+
+    /* Countdown Timer Bar */
+    .countdown-timer-box {
+        background: #FFF8E6;
+        border: 2px solid #E2A03F;
+        border-radius: 6px;
+        padding: 16px 20px;
+        margin-bottom: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .timer-text h4 {
+        margin: 0 0 4px;
+        font-size: 16px;
+        color: #8A5E00;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .timer-text p {
+        margin: 0;
+        font-size: 13.5px;
+        color: #66522A;
+    }
+
+    .timer-clock {
+        font-family: 'Inter', monospace;
+        font-size: 28px;
+        font-weight: 700;
+        color: #A04A00;
+        background: #FFFFFF;
+        border: 1px solid #E2A03F;
+        padding: 6px 16px;
+        border-radius: 6px;
+    }
+
+    /* Main Grid */
+    .detail-grid {
+        display: grid;
+        grid-template-columns: 2fr 1.2fr;
+        gap: 30px;
+        align-items: start;
+    }
+
+    .detail-box {
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-radius: 8px;
+        padding: 30px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    }
+
+    .detail-box h3 {
+        font-size: 20px;
+        color: var(--forest-green);
+        border-bottom: 2px solid var(--antique-gold);
+        padding-bottom: 8px;
+        margin-top: 0;
+        margin-bottom: 18px;
+    }
+
+    .meta-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    .meta-table td {
+        padding: 10px 0;
+        border-bottom: 1px dashed #EDE5D8;
+    }
+
+    .meta-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .meta-table td.label-col {
+        width: 38%;
+        color: #7A6F65;
+        font-weight: 600;
+    }
+
+    .meta-table td.val-col {
+        color: #222222;
+        font-weight: 500;
+    }
+
+    /* Family Devotees Table */
+    .family-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 13.5px;
+    }
+
+    .family-table th {
+        background: var(--warm-ivory);
+        color: var(--forest-green);
+        text-align: left;
+        padding: 8px 12px;
+        border-bottom: 1px solid #D6CBBA;
+    }
+
+    .family-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #F0EAE1;
+    }
+
+    /* Pricing Summary Card */
+    .pricing-summary-card {
+        background: #FFFFFF;
+        border: 2px solid var(--antique-gold);
+        border-radius: 8px;
+        padding: 28px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-size: 14px;
+        color: #555555;
+    }
+
+    .price-row.total-row {
+        border-top: 2px solid var(--antique-gold);
+        padding-top: 15px;
+        margin-top: 15px;
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--forest-green);
+    }
+
+    .btn-cancel-reservation {
+        display: block;
+        width: 100%;
+        background: #FFFFFF;
+        color: #DC3545;
+        border: 1px solid #DC3545;
+        padding: 11px;
+        border-radius: 4px;
+        font-weight: 600;
+        font-size: 13.5px;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 18px;
+    }
+
+    .btn-cancel-reservation:hover {
+        background: #DC3545;
+        color: #FFFFFF;
+    }
+
+    .status-pill {
+        display: inline-block;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 5px 14px;
+        border-radius: 15px;
+    }
+
+    .sp-pending { background: #FFF3CD; color: #856404; border: 1px solid #FFEEBA; }
+    .sp-confirmed { background: #D4EDDA; color: #155724; border: 1px solid #C3E6CB; }
+    .sp-scheduled { background: #D1ECF1; color: #0C5460; border: 1px solid #BEE5EB; }
+    .sp-completed { background: #E2E3E5; color: #383D41; border: 1px solid #D6D8DB; }
+    .sp-cancelled, .sp-expired { background: #F8D7DA; color: #721C24; border: 1px solid #F5C6CB; }
+
+    @media (max-width: 850px) {
+        .detail-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="booking-detail-wrap">
+
+    <!-- Header Banner -->
+    <div class="b-banner">
+        <div>
+            <h1>Booking Reference: {{ booking.reference_id }}</h1>
+            <div style="font-size: 14px; color: #D6CBBA;">
+                Booked on {{ booking.created_at|date:"d M Y, h:i A" }} IST • 
+                {{ booking.get_division_display }}
+            </div>
+        </div>
+        <div>
+            {% if booking.fulfilment_status == 'PENDING_PAYMENT' %}
+                <span class="status-pill sp-pending">⏳ Pending Payment (Slot Held)</span>
+            {% elif booking.fulfilment_status == 'CONFIRMED' %}
+                <span class="status-pill sp-confirmed">✓ Booking Confirmed</span>
+            {% elif booking.fulfilment_status in 'ASSIGNED,SCHEDULED,IN_PROGRESS' %}
+                <span class="status-pill sp-scheduled">📅 {{ booking.get_fulfilment_status_display }}</span>
+            {% elif booking.fulfilment_status == 'COMPLETED' %}
+                <span class="status-pill sp-completed">ॐ Completed</span>
+            {% elif booking.fulfilment_status == 'EXPIRED' %}
+                <span class="status-pill sp-expired">✕ Reservation Expired</span>
+            {% else %}
+                <span class="status-pill sp-cancelled">✕ Cancelled</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div style="margin: 20px 0;">
+        <a href="{% url 'dashboard' %}" style="color: var(--forest-green); text-decoration: none; font-weight: 600; font-size: 14px;">
+            ← Back to Devotee Dashboard
+        </a>
+    </div>
+
+    <!-- 15-Minute Countdown Timer Banner (if Pending Payment) -->
+    {% if booking.fulfilment_status == 'PENDING_PAYMENT' %}
+    <div class="countdown-timer-box">
+        <div class="timer-text">
+            <h4>⏱ 15-Minute Temporary Slot Hold Active</h4>
+            <p>
+                Your seva slot is locked in PostgreSQL to prevent overbooking. It will be released if payment is not initiated before expiry.
+            </p>
+        </div>
+        <div class="timer-clock" id="countdownClock" data-remaining="{{ remaining_seconds }}">
+            --:--
+        </div>
+    </div>
+    {% elif booking.fulfilment_status == 'EXPIRED' %}
+    <div style="background: #F8D7DA; border-left: 4px solid #DC3545; padding: 15px 20px; border-radius: 6px; margin-bottom: 25px; color: #721C24;">
+        <strong>Reservation Expired:</strong> This 15-minute slot reservation expired without payment completion. The temple quota / priest slot was released back to the general pool. You may create a fresh reservation whenever you are ready.
+    </div>
+    {% endif %}
+
+    <!-- Main Detail Grid -->
+    <div class="detail-grid">
+
+        <!-- Left Column: Service Details & Devotee Sankalpa -->
+        <div>
+            <!-- Service Information Box -->
+            <div class="detail-box">
+                <h3>Sacred Ritual Details</h3>
+                <table class="meta-table">
+                    <tbody>
+                        <tr>
+                            <td class="label-col">Service Title</td>
+                            <td class="val-col">
+                                <strong>
+                                    {% if booking.division == 'TEMPLE_SEVA' and booking.temple_detail %}
+                                        {{ booking.temple_detail.temple_seva.title }}
+                                    {% elif booking.division == 'HOME_POOJA' and booking.home_pooja_detail %}
+                                        {{ booking.home_pooja_detail.home_pooja.title }}
+                                    {% else %}
+                                        {{ booking.package.name|default:"Devotional Service" }}
+                                    {% endif %}
+                                </strong>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="label-col">Service Division</td>
+                            <td class="val-col">{{ booking.get_division_display }}</td>
+                        </tr>
+                        <tr>
+                            <td class="label-col">Operating City</td>
+                            <td class="val-col">{{ booking.city.name }}, Karnataka</td>
+                        </tr>
+                        <tr>
+                            <td class="label-col">Service Date & Time</td>
+                            <td class="val-col">
+                                <strong>{{ booking.service_date|date:"l, d F Y"|default:"TBD" }}</strong>
+                                {% if booking.service_time %}
+                                    at <strong>{{ booking.service_time|time:"h:i A" }} IST</strong>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% if booking.division == 'TEMPLE_SEVA' and booking.temple_detail %}
+                        <tr>
+                            <td class="label-col">Temple & Deity</td>
+                            <td class="val-col">
+                                {{ booking.temple_detail.temple_seva.temple.name }} 
+                                (Deity: {{ booking.temple_detail.temple_seva.temple.deity }})
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="label-col">Temple Address</td>
+                            <td class="val-col">{{ booking.temple_detail.temple_seva.temple.address }}</td>
+                        </tr>
+                        <tr>
+                            <td class="label-col">Sacred Prasadam</td>
+                            <td class="val-col">
+                                {% if booking.temple_detail.includes_prasad %}
+                                    <span style="color: #155724; font-weight: 700;">✓ Delivery Opted</span><br>
+                                    <span style="font-size: 13px; color: #555;">{{ booking.temple_detail.delivery_address }}</span>
+                                {% else %}
+                                    Sanctum Offering (No home delivery)
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% elif booking.division == 'HOME_POOJA' and booking.home_pooja_detail %}
+                        <tr>
+                            <td class="label-col">Residential Venue</td>
+                            <td class="val-col">
+                                {{ booking.home_pooja_detail.service_address }}<br>
+                                {% if booking.home_pooja_detail.landmark %}Landmark: {{ booking.home_pooja_detail.landmark }}<br>{% endif %}
+                                PIN: {{ booking.home_pooja_detail.pincode }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="label-col">Samagri Arrangement</td>
+                            <td class="val-col">{{ booking.home_pooja_detail.get_samagri_arranged_by_display }}</td>
+                        </tr>
+                        <tr>
+                            <td class="label-col">Purohit Coordination</td>
+                            <td class="val-col">
+                                {% if active_assignment %}
+                                    <span style="color: #155724; font-weight: 700;">✓ Assigned: Pandit {{ active_assignment.priest.full_name }}</span>
+                                    <div style="font-size: 12px; color: #666;">Status: {{ active_assignment.get_status_display }}</div>
+                                {% elif booking.assignments.exists %}
+                                    <span style="color: #155724; font-weight: 700;">Priest Assigned</span>
+                                {% else %}
+                                    <span style="color: #6B5B4E;">Slot held; dispatch confirmed prior to ceremony by ops coordinator.</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endif %}
+
+                        {% if booking.special_instructions %}
+                        <tr>
+                            <td class="label-col">Special Instructions</td>
+                            <td class="val-col">{{ booking.special_instructions }}</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Devotee & Sankalpa Information -->
+            <div class="detail-box">
+                <h3>Devotee Sankalpa Details</h3>
+                <p style="font-size: 13px; color: #666; margin-top: 0;">
+                    These sacred details are chanted during the formal invocation (Sankalpa) of the ritual.
+                </p>
+
+                <table class="meta-table">
+                    <tbody>
+                        <tr>
+                            <td class="label-col">Primary Devotee (Karta)</td>
+                            <td class="val-col"><strong>{{ booking.full_name }}</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="label-col">Gotra</td>
+                            <td class="val-col">{{ booking.gotra|default:"Shiva Gotra" }}</td>
+                        </tr>
+                        <tr>
+                            <td class="label-col">Janma Nakshatra & Rashi</td>
+                            <td class="val-col">
+                                {{ booking.nakshatra|default:"Not specified" }} 
+                                {% if booking.rashi %}({{ booking.rashi }}){% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="label-col">Devotee Contact</td>
+                            <td class="val-col">{{ booking.mobile }} • {{ booking.email }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                {% if booking.devotees.exists %}
+                <h4 style="font-size: 15px; color: var(--forest-green); margin: 25px 0 10px; font-family: 'Inter', sans-serif;">
+                    Additional Family Members for Sankalpa
+                </h4>
+                <table class="family-table">
+                    <thead>
+                        <tr>
+                            <th>Family Member</th>
+                            <th>Relationship</th>
+                            <th>Gotra</th>
+                            <th>Nakshatra / Rashi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dev in booking.devotees.all %}
+                        <tr>
+                            <td><strong>{{ dev.full_name }}</strong></td>
+                            <td>{{ dev.relationship|default:"Family" }}</td>
+                            <td>{{ dev.gotra }}</td>
+                            <td>{{ dev.nakshatra }} {% if dev.rashi %}({{ dev.rashi }}){% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% endif %}
+            </div>
+
+            <!-- PHASE 9: Sacred Ritual Execution & Private Video Footage -->
+            <div class="detail-box" style="border-left: 4px solid var(--antique-gold);">
+                <h3>Sacred Ritual Execution & Private Footage</h3>
+                
+                <div style="margin-bottom: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <span style="font-size: 13.5px; color: #7A6F65; font-weight: 600;">Ritual Performance:</span>
+                        {% if booking.ritual_status == 'COMPLETED' %}
+                            <span class="status-pill sp-confirmed">✓ Completed & Consecrated</span>
+                        {% elif booking.ritual_status == 'IN_PROGRESS' %}
+                            <span class="status-pill sp-scheduled">⚡ Ritual in Progress</span>
+                        {% elif booking.ritual_status == 'SCHEDULED' %}
+                            <span class="status-pill sp-scheduled">📅 Ritual Scheduled</span>
+                        {% else %}
+                            <span class="status-pill sp-pending">⏳ Scheduled for Service Date</span>
+                        {% endif %}
+                    </div>
+                    {% if booking.ritual_completed_at %}
+                    <p style="font-size: 13px; color: #2E7D32; margin: 0 0 10px;">
+                        The sacred ritual was formally executed on <strong>{{ booking.ritual_completed_at|date:"l, d F Y, h:i A" }} IST</strong>.
+                    </p>
+                    {% endif %}
+                </div>
+
+                <!-- Video Footage Player Section -->
+                {% if customer_videos %}
+                    {% for v in customer_videos %}
+                    <div style="background: #FDFBF7; border: 1px solid #E2D7C5; border-radius: 8px; padding: 18px; margin-bottom: 18px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                            <div>
+                                <h4 style="margin: 0; font-size: 16px; color: var(--forest-green);">🎥 {{ v.title }}</h4>
+                                <small style="color: #7A6F65;">{{ v.get_media_type_display }} • {{ v.file_size_mb }} MB</small>
+                            </div>
+                            <span class="status-pill sp-confirmed">✓ Verified Footage</span>
+                        </div>
+
+                        <!-- In-Browser Byte-Range HTML5 Video Player -->
+                        <div style="background: #000; border-radius: 6px; overflow: hidden; margin-bottom: 12px;">
+                            <video controls preload="metadata" style="width: 100%; max-height: 380px; display: block;" playsinline>
+                                <source src="{% url 'stream_ritual_video' v.id %}" type="video/mp4">
+                                Your browser does not support the video tag. You can download the sacred video below.
+                            </video>
+                        </div>
+
+                        {% if v.description %}
+                        <p style="font-size: 13px; color: #555; margin: 0 0 12px; line-height: 1.5;">
+                            {{ v.description }}
+                        </p>
+                        {% endif %}
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                            <small style="color: #8C8075;">
+                                🔒 Securely served from private protected storage (Temporary Authenticated Link).
+                            </small>
+                            <a href="{{ v.signed_download_url|default:'' }}" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: var(--forest-green); color: #FFF; border-radius: 4px; text-decoration: none; font-size: 13px; font-weight: 600;">
+                                ⬇ Download Sacred Video (MP4)
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% elif booking.includes_video_recording and booking.ritual_status == 'COMPLETED' %}
+                    <div style="background: #FFF8E6; border: 1px solid #E2A03F; border-radius: 6px; padding: 16px; font-size: 13.5px; color: #66522A;">
+                        <strong>Sacred Recording in Verification:</strong>
+                        The video of your ritual has been captured and is currently undergoing quality and reverence inspection by our temple coordinators. It will appear here as soon as verified.
+                    </div>
+                {% elif booking.includes_video_recording %}
+                    <div style="background: #FAF7F2; border: 1px dashed #D6CBBA; border-radius: 6px; padding: 16px; font-size: 13px; color: #7A6F65;">
+                        📹 Verified sacred video recordings of your sankalpa and ritual will be delivered here in your dashboard upon ritual execution.
+                    </div>
+                {% else %}
+                    <div style="background: #FAF7F2; border: 1px dashed #D6CBBA; border-radius: 6px; padding: 16px; font-size: 13px; color: #7A6F65;">
+                        ℹ️ Video recording is not included by default for this offering. Any optional footage provided by the officiating priest or coordinator will appear here if uploaded.
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- PHASE 9: Physical Sacred Prasadam Delivery Tracker (if opted) -->
+            {% if booking.has_prasadam %}
+            <div class="detail-box" style="border-left: 4px solid #D97706;">
+                <h3>Physical Sacred Prasadam Delivery Tracker</h3>
+                <p style="font-size: 13px; color: #666; margin-top: 0;">
+                    Sacred vibhuti, kumkum, and blessed temple prasad consecrated during your puja.
+                </p>
+
+                <!-- Status Progress Steps -->
+                {% with status=booking.prasadam_status %}
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 20px 0; text-align: center;">
+                    <div style="padding: 10px; border-radius: 6px; background: {% if status != 'NOT_REQUESTED' %}#D4EDDA{% else %}#EEE{% endif %}; border: 1px solid {% if status != 'NOT_REQUESTED' %}#C3E6CB{% else %}#DDD{% endif %};">
+                        <div style="font-size: 16px;">🙏</div>
+                        <div style="font-size: 11px; font-weight: 700; color: #155724; text-transform: uppercase;">1. Requested</div>
+                    </div>
+                    <div style="padding: 10px; border-radius: 6px; background: {% if status in 'PREPARING,PACKED,DISPATCHED,DELIVERED' %}#D4EDDA{% else %}#F8F9FA{% endif %}; border: 1px solid {% if status in 'PREPARING,PACKED,DISPATCHED,DELIVERED' %}#C3E6CB{% else %}#E9ECEF{% endif %};">
+                        <div style="font-size: 16px;">🌿</div>
+                        <div style="font-size: 11px; font-weight: 700; color: {% if status in 'PREPARING,PACKED,DISPATCHED,DELIVERED' %}#155724{% else %}#888{% endif %}; text-transform: uppercase;">2. Blessed & Packed</div>
+                    </div>
+                    <div style="padding: 10px; border-radius: 6px; background: {% if status in 'DISPATCHED,DELIVERED' %}#D4EDDA{% else %}#F8F9FA{% endif %}; border: 1px solid {% if status in 'DISPATCHED,DELIVERED' %}#C3E6CB{% else %}#E9ECEF{% endif %};">
+                        <div style="font-size: 16px;">📦</div>
+                        <div style="font-size: 11px; font-weight: 700; color: {% if status in 'DISPATCHED,DELIVERED' %}#155724{% else %}#888{% endif %}; text-transform: uppercase;">3. Dispatched</div>
+                    </div>
+                    <div style="padding: 10px; border-radius: 6px; background: {% if status == 'DELIVERED' %}#D4EDDA{% else %}#F8F9FA{% endif %}; border: 1px solid {% if status == 'DELIVERED' %}#C3E6CB{% else %}#E9ECEF{% endif %};">
+                        <div style="font-size: 16px;">🏡</div>
+                        <div style="font-size: 11px; font-weight: 700; color: {% if status == 'DELIVERED' %}#155724{% else %}#888{% endif %}; text-transform: uppercase;">4. Delivered</div>
+                    </div>
+                </div>
+                {% endwith %}
+
+                {% if prasadam_dispatch and prasadam_dispatch.courier_partner %}
+                <table class="meta-table" style="margin-top: 15px;">
+                    <tbody>
+                        <tr>
+                            <td class="label-col">Authorized Courier</td>
+                            <td class="val-col"><strong>{{ prasadam_dispatch.get_courier_partner_display }}</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="label-col">Consignment / Tracking Number</td>
+                            <td class="val-col">
+                                <code style="font-size: 14px; font-weight: 700; background: #FAF7F2; padding: 2px 6px; border-radius: 4px;">{{ prasadam_dispatch.tracking_reference }}</code>
+                                {% if prasadam_dispatch.tracking_url %}
+                                <a href="{{ prasadam_dispatch.tracking_url }}" target="_blank" style="margin-left: 8px; color: var(--forest-green); font-size: 12px; font-weight: 600;">
+                                    Track on Courier Website ↗
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% if prasadam_dispatch.dispatch_date %}
+                        <tr>
+                            <td class="label-col">Dispatch Date</td>
+                            <td class="val-col">{{ prasadam_dispatch.dispatch_date|date:"d M Y" }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if prasadam_dispatch.expected_delivery_date %}
+                        <tr>
+                            <td class="label-col">Expected Delivery Date</td>
+                            <td class="val-col"><strong>{{ prasadam_dispatch.expected_delivery_date|date:"d M Y" }}</strong></td>
+                        </tr>
+                        {% endif %}
+                        {% if prasadam_dispatch.is_delivered %}
+                        <tr>
+                            <td class="label-col">Delivery Confirmation</td>
+                            <td class="val-col" style="color: #155724; font-weight: 700;">
+                                Delivered on {{ prasadam_dispatch.delivery_date|date:"d M Y" }}
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p style="font-size: 13px; color: #777; margin: 10px 0 0;">
+                    Prasadam dispatch tracking details will be generated automatically upon courier handover from the sanctum.
+                </p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- PHASE 9: Relevant WhatsApp & Operational Notifications -->
+            <div class="detail-box">
+                <h3>Updates &amp; Notifications</h3>
+                {% if customer_notifications %}
+                <table class="meta-table">
+                    <tbody>
+                        {% for n in customer_notifications %}
+                        <tr>
+                            <td class="label-col" style="width: 30%;">{{ n.created_at|date:"d M Y, h:i A" }}</td>
+                            <td class="val-col">
+                                <strong>{{ n.message_type }}</strong>
+                                <span class="status-pill sp-confirmed" style="font-size: 10.5px; padding: 2px 6px; margin-left: 6px;">{{ n.get_status_display }}</span>
+                                <div style="font-size: 12.5px; color: #555; margin-top: 4px;">{{ n.content|truncatechars:140 }}</div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p style="font-size: 13px; color: #7A6F65; margin: 0;">
+                    Booking confirmations, priest assignment updates, sacred video alerts, and prasadam tracking updates will appear here.
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Column: Financial Summary & Actions -->
+        <div>
+            <div class="pricing-summary-card">
+                <h3 style="margin-top: 0; margin-bottom: 18px; color: var(--forest-green); font-size: 20px;">
+                    Dakshina Breakdown
+                </h3>
+
+                <div class="price-row">
+                    <span>Base Ritual Dakshina</span>
+                    <span>₹{{ booking.base_amount }}</span>
+                </div>
+
+                {% if booking.extra_amount and booking.extra_amount > 0 %}
+                <div class="price-row">
+                    <span>Prasadam / Additional Option</span>
+                    <span>+₹{{ booking.extra_amount }}</span>
+                </div>
+                {% endif %}
+
+                <div class="price-row total-row">
+                    <span>Total Dakshina</span>
+                    <span>₹{{ booking.total_amount }}</span>
+                </div>
+
+                <div style="margin-top: 20px; font-size: 13px; color: #666; line-height: 1.6;">
+                    🔒 <strong>Server-Verified Pricing:</strong> Guaranteed transparent pricing with zero surprise surcharges.
+                </div>
+
+                {% if booking.payment_status == 'PAID' %}
+                <div style="margin-top: 16px; background: #D4EDDA; border: 1px solid #C3E6CB; padding: 12px 14px; border-radius: 6px; font-size: 13px; color: #155724;">
+                    <strong>✓ Payment Confirmed</strong><br>
+                    Status: {{ booking.get_payment_status_display }}
+                    {% if payment_record and payment_record.razorpay_payment_id %}
+                    <br><span style="font-size: 12px;">Ref: <code>{{ payment_record.razorpay_payment_id }}</code></span>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                {% if booking.fulfilment_status == 'PENDING_PAYMENT' %}
+                <div style="margin-top: 25px; padding-top: 20px; border-top: 1px dashed #D6CBBA;">
+                    <a href="{% url 'booking_checkout' booking.booking_id %}" style="display: block; text-align: center; text-decoration: none; padding: 14px 20px; font-weight: 700; margin-bottom: 14px; background: linear-gradient(135deg, var(--antique-gold), #A37E38); color: #1A0D08; border-radius: 4px; box-shadow: 0 4px 15px rgba(198,161,91,0.3); font-size: 14px; letter-spacing: 0.5px;">
+                        PROCEED TO PAY ₹{{ booking.total_amount }} VIA RAZORPAY →
+                    </a>
+
+                    <form method="POST" action="{% url 'cancel_booking' booking.booking_id %}" onsubmit="return confirm('Are you sure you want to cancel this reservation and release the held slot?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-cancel-reservation">
+                            Cancel Reservation & Release Slot
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Helpdesk Reminder -->
+            <div style="background: var(--warm-ivory); border: 1px solid #E2D7C5; border-radius: 6px; padding: 20px; margin-top: 25px; text-align: center;">
+                <h4 style="margin: 0 0 6px; font-size: 15px; color: var(--forest-green); font-family: 'Inter', sans-serif;">
+                    Devotee Support Desk
+                </h4>
+                <p style="font-size: 13px; color: #666; margin: 0 0 10px;">
+                    Have questions about your booking or timing adjustments?
+                </p>
+                <a href="https://wa.me/91{{ DIVYASEVA_CONTACT_PHONE_RAW|default:'9590714597' }}?text=Namaskara,%20regarding%20my%20booking%20{{ booking.reference_id }}" target="_blank" style="color: var(--forest-green); font-weight: 700; text-decoration: none; font-size: 14px;">
+                    💬 WhatsApp Helpdesk ({{ DIVYASEVA_CONTACT_PHONE|default:"+91 95907 14597" }})
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 15-Minute Countdown Timer
+    (function() {
+        var clockEl = document.getElementById('countdownClock');
+        if (!clockEl) return;
+
+        var seconds = parseInt(clockEl.getAttribute('data-remaining'), 10) || 0;
+
+        function updateClock() {
+            if (seconds <= 0) {
+                clockEl.textContent = "00:00 (Expired)";
+                clockEl.style.color = "#DC3545";
+                setTimeout(function() {
+                    window.location.reload();
+                }, 3000);
+                return;
+            }
+
+            var m = Math.floor(seconds / 60);
+            var s = seconds % 60;
+            clockEl.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+            seconds--;
+        }
+
+        updateClock();
+        var timer = setInterval(function() {
+            if (seconds < 0) {
+                clearInterval(timer);
+            } else {
+                updateClock();
+            }
+        }, 1000);
+    })();
+</script>
+{% endblock %}

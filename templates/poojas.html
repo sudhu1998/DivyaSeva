@@ -1,113 +1,447 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends 'base.html' %}
+{% load static %}
 
-    <title>Available Poojas - Divya Seva</title>
+{% block title %}Vedic Home Poojas & Purohit Services — DivyaSeva | Mysuru & Bengaluru{% endblock %}
 
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f5ead2;
-            color: #3b1608;
+{% block content %}
+<style>
+    .poojas-banner {
+        background: linear-gradient(rgba(24, 61, 50, 0.94), rgba(26, 13, 8, 0.96)),
+                    url("{% static 'images/Goravanahalli Mahalakshmi.png' %}") center/cover no-repeat;
+        color: var(--warm-ivory);
+        padding: 60px 5%;
+        text-align: center;
+        border-bottom: 3px solid var(--antique-gold);
+    }
+
+    .poojas-banner h1 {
+        font-size: 42px;
+        color: #FFFFFF;
+        margin-bottom: 12px;
+        line-height: 1.2;
+    }
+
+    .poojas-banner p {
+        font-size: 16px;
+        color: #D6CBBA;
+        max-width: 750px;
+        margin: 0 auto 20px;
+        line-height: 1.7;
+    }
+
+    .city-badge-bar {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 15px;
+    }
+
+    .city-pill {
+        background: rgba(198, 161, 91, 0.2);
+        color: #F8E7C0;
+        border: 1px solid var(--antique-gold);
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    /* Filter Toolbar */
+    .filter-bar {
+        background: #FFFFFF;
+        padding: 24px 5%;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        margin-bottom: 40px;
+    }
+
+    .filter-form {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 2fr 1.5fr auto auto;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .form-group input, .form-group select {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1px solid #D6CBBA;
+        border-radius: 4px;
+        font-family: inherit;
+        font-size: 14px;
+        color: var(--charcoal);
+        background: #FAFAFA;
+        box-sizing: border-box;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+        border-color: var(--antique-gold);
+        outline: none;
+        background: #FFFFFF;
+    }
+
+    .btn-filter {
+        background: var(--forest-green);
+        color: #FFFFFF;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 4px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.2s;
+        white-space: nowrap;
+    }
+
+    .btn-filter:hover {
+        background: var(--muted-emerald);
+    }
+
+    .btn-reset {
+        display: inline-block;
+        padding: 11px 18px;
+        border: 1px solid #C0B09E;
+        color: #6B5B4E;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: 500;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .btn-reset:hover {
+        background: #F0EAE1;
+    }
+
+    /* Catalog Wrap */
+    .catalog-wrap {
+        max-width: 1200px;
+        margin: 0 auto 80px;
+        padding: 0 20px;
+    }
+
+    .results-count {
+        margin-bottom: 25px;
+        font-size: 14px;
+        color: #6B5B4E;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    /* Poojas Grid */
+    .poojas-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+        gap: 24px;
+    }
+
+    .pooja-card {
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-radius: 8px;
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        transition: transform 0.2s, box-shadow 0.2s;
+        border-top: 4px solid var(--antique-gold);
+    }
+
+    .pooja-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    .card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .badge-category {
+        background: var(--warm-ivory);
+        color: var(--forest-green);
+        border: 1px solid #D6CBBA;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 4px 8px;
+        border-radius: 3px;
+        letter-spacing: 0.4px;
+        line-height: 1.3;
+    }
+
+    @media (max-width: 480px) {
+        .pooja-card { padding: 20px 16px; }
+        .card-top { flex-wrap: wrap; gap: 6px; }
+    }
+
+    .duration-tag {
+        font-size: 12px;
+        color: #8C7B6B;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .pooja-card h3 {
+        font-size: 22px;
+        color: var(--forest-green);
+        margin: 0 0 10px;
+        line-height: 1.3;
+    }
+
+    .pooja-purpose {
+        font-size: 14px;
+        color: #555555;
+        line-height: 1.6;
+        margin-bottom: 18px;
+        flex-grow: 1;
+    }
+
+    .pooja-meta {
+        background: #FDFBF7;
+        border: 1px solid #F0EAE1;
+        border-radius: 6px;
+        padding: 12px 14px;
+        margin-bottom: 20px;
+        font-size: 12.5px;
+        color: #6B5B4E;
+    }
+
+    .meta-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 6px;
+    }
+
+    .meta-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid #F0EAE1;
+        padding-top: 16px;
+    }
+
+    .price-box {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .price-label {
+        font-size: 11px;
+        color: #8C7B6B;
+        text-transform: uppercase;
+        font-weight: 600;
+    }
+
+    .price-amount {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--forest-green);
+        line-height: 1;
+    }
+
+    .btn-view-pooja {
+        background: var(--forest-green);
+        color: #FFFFFF;
+        text-decoration: none;
+        padding: 10px 18px;
+        border-radius: 4px;
+        font-size: 13.5px;
+        font-weight: 600;
+        transition: background 0.2s;
+    }
+
+    .btn-view-pooja:hover {
+        background: var(--muted-emerald);
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: #FFFFFF;
+        border-radius: 8px;
+        border: 1px dashed #D6CBBA;
+    }
+
+    .empty-state h3 {
+        font-size: 26px;
+        color: var(--forest-green);
+        margin-bottom: 10px;
+    }
+
+    .empty-state p {
+        font-size: 15px;
+        color: #7A6F65;
+        max-width: 500px;
+        margin: 0 auto 20px;
+    }
+
+    /* Division B Guarantee Section */
+    .division-info-strip {
+        background: #F4EFE6;
+        border: 1px solid #DFD5C4;
+        border-radius: 8px;
+        padding: 30px;
+        margin-top: 50px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+    }
+
+    .division-info-item h4 {
+        margin: 0 0 8px;
+        color: var(--forest-green);
+        font-size: 17px;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .division-info-item p {
+        margin: 0;
+        font-size: 13px;
+        color: #555555;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 900px) {
+        .filter-form {
+            grid-template-columns: 1fr;
         }
-
-        .header {
-            background-color: #4b170b;
-            color: white;
-            text-align: center;
-            padding: 30px;
+        .division-info-strip {
+            grid-template-columns: 1fr;
         }
+    }
+</style>
 
-        .header h1 {
-            margin: 0;
-            font-size: 42px;
-        }
-
-        .header p {
-            font-size: 18px;
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: 50px auto;
-            padding: 20px;
-        }
-
-        .container h2 {
-            text-align: center;
-            font-size: 36px;
-            margin-bottom: 40px;
-        }
-
-        .pooja-card {
-            background-color: white;
-            padding: 30px;
-            margin: 20px auto;
-            max-width: 700px;
-            border-radius: 10px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-        }
-
-        .pooja-card h3 {
-            font-size: 28px;
-            margin-top: 0;
-        }
-
-        .pooja-card p {
-            font-size: 17px;
-            line-height: 1.6;
-        }
-
-        .book-button {
-            display: inline-block;
-            background-color: #d9a441;
-            color: #3b1608;
-            padding: 14px 30px;
-            text-decoration: none;
-            font-weight: bold;
-            border-radius: 5px;
-            margin-top: 10px;
-        }
-
-        .book-button:hover {
-            background-color: #f0c15a;
-        }
-    </style>
-</head>
-
-<body>
-
-    <div class="header">
-        <h1>Divya Seva</h1>
-        <p>Available Poojas and Sevas</p>
+<!-- Banner Header -->
+<div class="poojas-banner">
+    <h1>Vedic Home Poojas & Purohit Services</h1>
+    <p>
+        Certified, experienced Vedic priests dispatched directly to your residence in <strong>Mysuru</strong> and <strong>Bengaluru</strong>. 
+        Traditional Griha Pravesha, Samskaras, Shanti Homas, and sacred festival observances performed with utmost sanctity.
+    </p>
+    <div class="city-badge-bar">
+        <span class="city-pill">📍 Mysuru Service Hub</span>
+        <span class="city-pill">📍 Bengaluru Service Hub</span>
+        <span class="city-pill">🕉 Certified Vedic Purohits</span>
     </div>
+</div>
 
-    <div class="container">
-
-        <h2>Select a Pooja</h2>
-
-        <div class="pooja-card">
-
-            <h3>Nagapanchami Seva</h3>
-
-            <p>
-                Participate in the sacred Nagapanchami Seva and
-                offer prayers for blessings, protection and prosperity.
-            </p>
-
-            <a href="/nagapanchami/">
-                VIEW DETAILS→
-            </a>
-
-
-            </a>
-
+<!-- Filter Toolbar -->
+<div class="filter-bar">
+    <form method="GET" action="{% url 'poojas' %}" class="filter-form">
+        <div class="form-group">
+            <input type="text" name="q" placeholder="Search pooja name, ritual purpose, or samagri..." value="{{ search_query }}">
         </div>
 
+        <div class="form-group">
+            <select name="category">
+                <option value="">All Ritual Categories</option>
+                {% for code, label in categories %}
+                <option value="{{ code }}" {% if selected_category == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn-filter">Search Poojas</button>
+
+        {% if selected_category or search_query %}
+        <a href="{% url 'poojas' %}" class="btn-reset">Reset Filters</a>
+        {% endif %}
+    </form>
+</div>
+
+<!-- Catalog Wrap -->
+<div class="catalog-wrap">
+    <div class="results-count">
+        <div>Showing <strong>{{ total_count }}</strong> Home Pooja{{ total_count|pluralize }} in Mysuru & Bengaluru</div>
+        <div>All rituals performed by certified Purohits</div>
     </div>
 
-</body>
-</html>
+    {% if poojas %}
+    <div class="poojas-grid">
+        {% for pooja in poojas %}
+        <div class="pooja-card">
+            <div>
+                <div class="card-top">
+                    <span class="badge-category">{{ pooja.get_category_display }}</span>
+                    <span class="duration-tag">⏱ {{ pooja.approximate_duration_minutes }} Mins</span>
+                </div>
+                <h3>{{ pooja.title }}</h3>
+                <div class="pooja-purpose">
+                    {{ pooja.purpose|truncatewords:28 }}
+                </div>
+            </div>
+
+            <div>
+                <div class="pooja-meta">
+                    <div class="meta-row">
+                        <span><strong>Service Area:</strong></span>
+                        <span>Mysuru & Bengaluru</span>
+                    </div>
+                    <div class="meta-row">
+                        <span><strong>Languages:</strong></span>
+                        <span>Kannada, Sanskrit</span>
+                    </div>
+                    <div class="meta-row">
+                        <span><strong>Samagri:</strong></span>
+                        <span>Checklist Provided / Optional Kit</span>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <div class="price-box">
+                        <span class="price-label">Starting Dakshina</span>
+                        <span class="price-amount">₹{{ pooja.base_price }}</span>
+                    </div>
+                    <a href="{% url 'pooja_detail' pooja.id %}" class="btn-view-pooja">
+                        View Ritual Details →
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>No Home Poojas Found</h3>
+        <p>No rituals match your current search criteria. Try removing filters or contact our devotional desk for custom Pooja arrangements.</p>
+        <a href="{% url 'poojas' %}" class="btn-reset">View All Home Poojas</a>
+        <div style="margin-top: 20px; font-size: 14px; color: #6B5B4E;">
+            Need a specific family ritual? Call our coordinator: <strong>{{ DIVYASEVA_CONTACT_PHONE|default:"+91 95907 14597" }}</strong>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Division B Assurance Strip -->
+    <div class="division-info-strip">
+        <div class="division-info-item">
+            <h4>🌿 Rigorous Vedic Qualifications</h4>
+            <p>Our purohits are formally trained in Veda Pathashalas, conversant in traditional prayoga, and proficient in Kannada and Sanskrit rituals.</p>
+        </div>
+        <div class="division-info-item">
+            <h4>📋 Complete Samagri Transparency</h4>
+            <p>Clear, exhaustive list of all necessary items provided in advance. Option to arrange materials yourself or request the complete Pooja kit.</p>
+        </div>
+        <div class="division-info-item">
+            <h4>📍 Timely Doorstep Service</h4>
+            <p>Punctual arrival at your residence in Mysuru or Bengaluru, adhering to exact Muhurtham times with respectful, devoted conduct.</p>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

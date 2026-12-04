@@ -1,0 +1,534 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Operations Dashboard | DivyaSeva Admin Portal{% endblock %}
+
+{% block content %}
+<style>
+    .portal-wrap {
+        background: #FDFBF7;
+        min-height: 85vh;
+        padding: 40px 20px;
+    }
+    .portal-container {
+        max-width: 1240px;
+        margin: 0 auto;
+    }
+    .portal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid var(--antique-gold);
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    .portal-header h1 {
+        font-size: 28px;
+        color: var(--forest-green);
+        margin: 0;
+    }
+    .portal-nav {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .nav-pill {
+        padding: 8px 15px;
+        background: #FFFFFF;
+        border: 1px solid #D6CBBA;
+        border-radius: 4px;
+        color: var(--forest-green);
+        font-weight: 600;
+        text-decoration: none;
+        font-size: 13px;
+        transition: all 0.2s;
+    }
+    .nav-pill:hover, .nav-pill.active {
+        background: var(--forest-green);
+        color: #FFFFFF;
+        border-color: var(--forest-green);
+    }
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+        margin-bottom: 25px;
+    }
+    .metric-card {
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-radius: 8px;
+        padding: 18px 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    }
+    .metric-card h3 {
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #7A6F65;
+        margin: 0 0 8px;
+        letter-spacing: 0.5px;
+    }
+    .metric-num {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--forest-green);
+        margin: 0;
+    }
+    .metric-sub {
+        font-size: 12px;
+        color: #8C8075;
+        margin-top: 4px;
+    }
+    .section-title {
+        font-size: 19px;
+        color: var(--forest-green);
+        border-bottom: 1px solid #E2D7C5;
+        padding-bottom: 8px;
+        margin: 30px 0 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .filter-panel {
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-radius: 8px;
+        padding: 16px 20px;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    }
+    .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 12px;
+        align-items: end;
+    }
+    .filter-field label {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #555;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+    }
+    .filter-field select, .filter-field input {
+        width: 100%;
+        padding: 6px 10px;
+        font-size: 13px;
+        border: 1px solid #D6CBBA;
+        border-radius: 4px;
+        background: #FAFAFA;
+    }
+    .btn-filter {
+        padding: 7px 16px;
+        background: var(--forest-green);
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+    }
+    .btn-reset {
+        padding: 7px 14px;
+        background: #EDE8DE;
+        color: #555;
+        border: none;
+        border-radius: 4px;
+        font-weight: 600;
+        font-size: 13px;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+    .data-table {
+        width: 100%;
+        background: #FFFFFF;
+        border-collapse: collapse;
+        border: 1px solid #E9DFCE;
+        border-radius: 6px;
+        overflow: hidden;
+        font-size: 13px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        margin-bottom: 30px;
+    }
+    .data-table th {
+        background: var(--warm-ivory);
+        color: var(--forest-green);
+        text-align: left;
+        padding: 11px 14px;
+        border-bottom: 1px solid #D6CBBA;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    .data-table td {
+        padding: 11px 14px;
+        border-bottom: 1px solid #F0EAE1;
+    }
+    .badge {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    .badge-success { background: #D4EDDA; color: #155724; }
+    .badge-warning { background: #FFF3CD; color: #856404; }
+    .badge-danger { background: #F8D7DA; color: #721C24; }
+    .badge-info { background: #D1ECF1; color: #0C5460; }
+    .badge-secondary { background: #E2E3E5; color: #383D41; }
+</style>
+
+<div class="portal-wrap">
+    <div class="portal-container">
+        
+        <!-- Header & Portal Navigation -->
+        <div class="portal-header">
+            <div>
+                <h1>DivyaSeva Operations &amp; Fulfilment Command</h1>
+                <div style="font-size: 13.5px; color: #7A6F65; margin-top: 4px;">
+                    Mysuru &amp; Bengaluru Religious Sevas, Vedic Priests &amp; Sacred Logistics
+                </div>
+            </div>
+            <div class="portal-nav">
+                <a href="{% url 'admin_portal_dashboard' %}" class="nav-pill active">Command Dashboard</a>
+                <a href="{% url 'admin_temples_list' %}" class="nav-pill">Temple Partners</a>
+                <a href="{% url 'admin_home_poojas_list' %}" class="nav-pill">Home Poojas</a>
+                <a href="{% url 'admin_priests_list' %}" class="nav-pill">Vedic Priests</a>
+                <a href="{% url 'admin_assignments_dashboard' %}" class="nav-pill">Home Pooja Dispatch</a>
+                <a href="{% url 'admin_prasadam_list' %}" class="nav-pill">Prasadam Logistics</a>
+                <a href="{% url 'admin_audit_log_view' %}" class="nav-pill">Audit Trail</a>
+            </div>
+        </div>
+
+        <!-- Master KPI Row 1: Bookings & Offerings -->
+        <div class="metrics-grid">
+            <div class="metric-card" style="border-left: 4px solid var(--forest-green);">
+                <h3>Total Bookings</h3>
+                <div class="metric-num">{{ total_bookings_count }}</div>
+                <div class="metric-sub"><strong>{{ paid_bookings_count }}</strong> verified paid</div>
+            </div>
+
+            <div class="metric-card" style="border-left: 4px solid var(--antique-gold);">
+                <h3>Division A: Temple Sevas</h3>
+                <div class="metric-num">{{ division_a_count }}</div>
+                <div class="metric-sub">{{ today_temple_sevas }} scheduled for today</div>
+            </div>
+
+            <div class="metric-card" style="border-left: 4px solid #D97706;">
+                <h3>Division B: Home Poojas</h3>
+                <div class="metric-num">{{ division_b_count }}</div>
+                <div class="metric-sub">{{ unassigned_eligible_poojas }} awaiting priest dispatch</div>
+            </div>
+
+            <div class="metric-card" style="border-left: 4px solid #0C5460;">
+                <h3>Vedic Priests</h3>
+                <div class="metric-num">{{ active_priests_count }} Active</div>
+                <div class="metric-sub">{{ pending_priests_count }} pending review</div>
+            </div>
+        </div>
+
+        <!-- Master KPI Row 2: Phase 9 Rituals, Videos & Prasadam -->
+        <div class="metrics-grid">
+            <div class="metric-card" style="border-left: 4px solid #28A745;">
+                <h3>Sacred Rituals Completed</h3>
+                <div class="metric-num">{{ completed_rituals_count }}</div>
+                <div class="metric-sub">Sankalpa &amp; worship executed</div>
+            </div>
+
+            <div class="metric-card" style="border-left: 4px solid #6F42C1;">
+                <h3>Private Ritual Footage</h3>
+                <div class="metric-num">{{ delivered_videos_count }} Delivered</div>
+                <div class="metric-sub">{{ pending_videos_count }} pending review / verification</div>
+            </div>
+
+            <div class="metric-card" style="border-left: 4px solid #E65100;">
+                <h3>Prasadam Pipeline</h3>
+                <div class="metric-num">{{ prasadam_dispatched_count }} Dispatched</div>
+                <div class="metric-sub">{{ prasadam_requested_count }} requested | {{ prasadam_pending_prep_count }} pending prep | {{ prasadam_delivered_count }} delivered</div>
+            </div>
+
+            <div class="metric-card" style="border-left: 4px solid {% if unresolved_exceptions_count > 0 %}#DC3545{% else %}#28A745{% endif %};">
+                <h3>Unresolved Exceptions</h3>
+                <div class="metric-num">{{ unresolved_exceptions_count }} Alert{% if unresolved_exceptions_count != 1 %}s{% endif %}</div>
+                <div class="metric-sub">{{ prasadam_exceptions_count }} parcel | {{ failed_notifications_count }} WhatsApp | {{ queued_notifications_count }} queued</div>
+            </div>
+        </div>
+
+        <!-- Operations Command Filter Bar -->
+        <div class="filter-panel">
+            <form method="get" action="{% url 'admin_portal_dashboard' %}">
+                <div class="filter-grid">
+                    <div class="filter-field">
+                        <label>City</label>
+                        <select name="city">
+                            <option value="">All Cities</option>
+                            {% for c in cities %}
+                            <option value="{{ c.id }}" {% if filters.city == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-field">
+                        <label>Division</label>
+                        <select name="division">
+                            <option value="">All Divisions</option>
+                            <option value="TEMPLE_SEVA" {% if filters.division == 'TEMPLE_SEVA' %}selected{% endif %}>Temple Sevas (Div A)</option>
+                            <option value="HOME_POOJA" {% if filters.division == 'HOME_POOJA' %}selected{% endif %}>Home Poojas (Div B)</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-field">
+                        <label>Temple</label>
+                        <select name="temple">
+                            <option value="">All Temples</option>
+                            {% for t in temples %}
+                            <option value="{{ t.id }}" {% if filters.temple == t.id|stringformat:"s" %}selected{% endif %}>{{ t.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-field">
+                        <label>Service / Offering / Ref</label>
+                        <input type="text" name="search" value="{{ filters.search }}" placeholder="Ref ID, Seva or Devotee">
+                    </div>
+
+                    <div class="filter-field">
+                        <label>Service Date From</label>
+                        <input type="date" name="date_from" value="{{ filters.date_from }}">
+                    </div>
+
+                    <div class="filter-field">
+                        <label>Service Date To</label>
+                        <input type="date" name="date_to" value="{{ filters.date_to }}">
+                    </div>
+
+                    <div class="filter-field">
+                        <label>Booking Status</label>
+                        <select name="booking_status">
+                            <option value="">All Booking Statuses</option>
+                            {% for code, label in booking_status_choices %}
+                            <option value="{{ code }}" {% if filters.booking_status == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-field">
+                        <label>Payment</label>
+                        <select name="payment_status">
+                            <option value="">All Payments</option>
+                            <option value="PAID" {% if filters.payment_status == 'PAID' %}selected{% endif %}>Paid</option>
+                            <option value="PENDING" {% if filters.payment_status == 'PENDING' %}selected{% endif %}>Pending</option>
+                            <option value="REFUNDED" {% if filters.payment_status == 'REFUNDED' %}selected{% endif %}>Refunded</option>
+                            <option value="MANUAL_REVIEW" {% if filters.payment_status == 'MANUAL_REVIEW' %}selected{% endif %}>Manual Review</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-field">
+                        <label>Ritual Status</label>
+                        <select name="ritual_status">
+                            <option value="">All Rituals</option>
+                            <option value="PENDING" {% if filters.ritual_status == 'PENDING' %}selected{% endif %}>Pending</option>
+                            <option value="SCHEDULED" {% if filters.ritual_status == 'SCHEDULED' %}selected{% endif %}>Scheduled</option>
+                            <option value="IN_PROGRESS" {% if filters.ritual_status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+                            <option value="COMPLETED" {% if filters.ritual_status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-field">
+                        <label>Video Status</label>
+                        <select name="video_status">
+                            <option value="">All Video States</option>
+                            <option value="NOT_UPLOADED" {% if filters.video_status == 'NOT_UPLOADED' %}selected{% endif %}>Not Uploaded</option>
+                            <option value="PENDING" {% if filters.video_status == 'PENDING' %}selected{% endif %}>Pending Review</option>
+                            <option value="DELIVERED" {% if filters.video_status == 'DELIVERED' %}selected{% endif %}>Delivered to Customer</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-field">
+                        <label>Prasadam Status</label>
+                        <select name="prasadam_status">
+                            <option value="">All Prasadam States</option>
+                            <option value="NOT_REQUESTED" {% if filters.prasadam_status == 'NOT_REQUESTED' %}selected{% endif %}>Not Included</option>
+                            <option value="REQUESTED" {% if filters.prasadam_status == 'REQUESTED' %}selected{% endif %}>Requested</option>
+                            <option value="PREPARING" {% if filters.prasadam_status == 'PREPARING' %}selected{% endif %}>Preparing</option>
+                            <option value="PACKED" {% if filters.prasadam_status == 'PACKED' %}selected{% endif %}>Packed</option>
+                            <option value="DISPATCHED" {% if filters.prasadam_status == 'DISPATCHED' %}selected{% endif %}>Dispatched</option>
+                            <option value="DELIVERED" {% if filters.prasadam_status == 'DELIVERED' %}selected{% endif %}>Delivered</option>
+                            <option value="DELIVERY_FAILED" {% if filters.prasadam_status == 'DELIVERY_FAILED' %}selected{% endif %}>Delivery Failed</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-field" style="display: flex; gap: 8px;">
+                        <button type="submit" class="btn-filter" style="flex: 1;">Filter</button>
+                        <a href="{% url 'admin_portal_dashboard' %}" class="btn-reset">Reset</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Master Operations Bookings Table -->
+        <div class="section-title">
+            <span>Commercial Devotional Bookings (Showing Top 50 Matching)</span>
+            <span style="font-size: 13px; font-weight: normal; color: #777;">Click Reference ID to manage ritual, upload video, or dispatch prasadam</span>
+        </div>
+
+        <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Ref ID</th>
+                    <th>Devotee Name</th>
+                    <th>City & Division</th>
+                    <th>Service Offering</th>
+                    <th>Service Date</th>
+                    <th>Payment</th>
+                    <th>Ritual Status</th>
+                    <th>Private Video</th>
+                    <th>Prasadam</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td>
+                        <a href="{% url 'admin_booking_detail' b.booking_id %}" style="color: var(--forest-green); font-weight: 700; text-decoration: underline;">
+                            {{ b.reference_id }}
+                        </a>
+                    </td>
+                    <td>
+                        <strong>{{ b.full_name }}</strong><br>
+                        <small style="color: #777;">{{ b.mobile }}</small>
+                    </td>
+                    <td>
+                        {{ b.city.name|default:"Karnataka" }}<br>
+                        <small style="color: #777;">{{ b.get_division_display }}</small>
+                    </td>
+                    <td>
+                        {% if b.division == 'TEMPLE_SEVA' and b.temple_detail %}
+                            <strong>{{ b.temple_detail.temple_seva.title }}</strong><br>
+                            <small style="color: #777;">{{ b.temple_detail.temple_seva.temple.name }}</small>
+                        {% elif b.division == 'HOME_POOJA' and b.home_pooja_detail %}
+                            <strong>{{ b.home_pooja_detail.home_pooja.title }}</strong>
+                        {% else %}
+                            <span>{{ b.package.name|default:"Devotional Service" }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ b.service_date|date:"d M Y"|default:"TBD" }}</td>
+                    <td>
+                        {% if b.payment_status == 'PAID' %}
+                            <span class="badge badge-success">₹{{ b.total_amount }} Paid</span>
+                        {% elif b.payment_status == 'PENDING' %}
+                            <span class="badge badge-warning">₹{{ b.total_amount }} Pending</span>
+                        {% else %}
+                            <span class="badge badge-danger">{{ b.get_payment_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if b.ritual_status == 'COMPLETED' %}
+                            <span class="badge badge-success">Completed</span>
+                        {% elif b.ritual_status == 'IN_PROGRESS' %}
+                            <span class="badge badge-info">In Progress</span>
+                        {% elif b.ritual_status == 'SCHEDULED' %}
+                            <span class="badge badge-warning">Scheduled</span>
+                        {% else %}
+                            <span class="badge badge-secondary">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% with v=b.video_status %}
+                            {% if v == 'DELIVERED' %}
+                                <span class="badge badge-success">Delivered</span>
+                            {% elif v == 'PENDING_RELEASE' %}
+                                <span class="badge badge-warning">Pending Review</span>
+                            {% else %}
+                                <span class="badge badge-secondary">Not Uploaded</span>
+                            {% endif %}
+                        {% endwith %}
+                    </td>
+                    <td>
+                        {% if not b.has_prasadam %}
+                            <span class="badge badge-secondary">N/A</span>
+                        {% else %}
+                            {% with ps=b.prasadam_status %}
+                                {% if ps == 'DELIVERED' %}
+                                    <span class="badge badge-success">Delivered</span>
+                                {% elif ps == 'DISPATCHED' %}
+                                    <span class="badge badge-info">Dispatched</span>
+                                {% elif ps == 'PACKED' %}
+                                    <span class="badge badge-warning">Packed</span>
+                                {% elif ps == 'PREPARING' %}
+                                    <span class="badge badge-warning">Preparing</span>
+                                {% elif ps == 'DELIVERY_FAILED' %}
+                                    <span class="badge badge-danger">Failed</span>
+                                {% else %}
+                                    <span class="badge badge-secondary">Requested</span>
+                                {% endif %}
+                            {% endwith %}
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'admin_booking_detail' b.booking_id %}" style="display: inline-block; padding: 4px 10px; background: var(--forest-green); color: #fff; border-radius: 4px; text-decoration: none; font-size: 11.5px; font-weight: 600;">
+                            Manage →
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="10" style="text-align: center; color: #777; padding: 30px;">
+                        No bookings match the selected operational filters.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+
+        <!-- Recent Operational Actions & Audit Trail -->
+        <div class="section-title">
+            <span>Recent Operational Actions & Audit Trail</span>
+            <a href="{% url 'admin_audit_log_view' %}" style="font-size: 13.5px; color: var(--forest-green); text-decoration: none; font-weight: 600;">
+                View All Logs →
+            </a>
+        </div>
+
+        <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Timestamp (IST)</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                    <th>Target Entity</th>
+                    <th>Summary</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in recent_logs %}
+                <tr>
+                    <td style="color: #7A6F65;">{{ log.created_at|date:"d M Y, h:i A" }}</td>
+                    <td><strong>{{ log.actor.username|default:"System" }}</strong></td>
+                    <td><span class="badge badge-info">{{ log.get_action_type_display }}</span></td>
+                    <td>{{ log.entity_type }} #{{ log.entity_id }}</td>
+                    <td>{{ log.summary }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: #777; padding: 25px;">
+                        No operational actions recorded yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

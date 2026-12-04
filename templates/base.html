@@ -1,0 +1,420 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DivyaSeva | Divine Temple Sevas & Home Poojas{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Global Styles -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+
+    <style>
+        :root {
+            --forest-green: #183D32;
+            --muted-emerald: #285B49;
+            --warm-ivory: #FAF7EF;
+            --antique-gold: #C6A15B;
+            --sandstone: #E9DFCE;
+            --charcoal: #292D2A;
+            --white: #FFFFFF;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--warm-ivory);
+            color: var(--charcoal);
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            letter-spacing: 0.5px;
+        }
+
+        /* Top Notification Bar */
+        .top-bar {
+            background-color: var(--forest-green);
+            color: var(--sandstone);
+            font-size: 13px;
+            padding: 6px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(198, 161, 91, 0.3);
+        }
+
+        .top-bar span {
+            color: var(--antique-gold);
+            font-weight: 500;
+        }
+
+        /* Navigation Bar */
+        .site-header {
+            background-color: #24140E;
+            padding: 14px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .site-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--warm-ivory);
+        }
+
+        .site-logo img {
+            height: 48px;
+            width: auto;
+            border-radius: 4px;
+        }
+
+        .site-logo-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: #F8E7C0;
+            letter-spacing: 1px;
+        }
+
+        .site-nav {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .site-nav a {
+            color: var(--warm-ivory);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: color 0.2s ease;
+        }
+
+        .site-nav a:hover {
+            color: var(--antique-gold);
+        }
+
+        .btn-gold {
+            background-color: var(--antique-gold);
+            color: #1A0D08 !important;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-gold:hover {
+            background-color: #D6B36D;
+        }
+
+        /* Django Message Alerts */
+        .messages-container {
+            max-width: 1100px;
+            margin: 20px auto 0;
+            padding: 0 20px;
+        }
+
+        .alert {
+            padding: 14px 20px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+
+        .alert-success {
+            background-color: #D4EDDA;
+            color: #155724;
+            border-left: 5px solid #28A745;
+        }
+
+        .alert-error {
+            background-color: #F8D7DA;
+            color: #721C24;
+            border-left: 5px solid #DC3545;
+        }
+
+        .alert-info {
+            background-color: #E8F4F8;
+            color: #0C5460;
+            border-left: 5px solid #17A2B8;
+        }
+
+        .alert-warning {
+            background-color: #FFF3CD;
+            color: #856404;
+            border-left: 5px solid #FFC107;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        input, select, textarea {
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Main Content Container */
+        main {
+            min-height: 65vh;
+        }
+
+        /* Global Footer */
+        .site-footer {
+            background-color: #1A0D08;
+            color: var(--sandstone);
+            padding: 50px 5% 25px;
+            border-top: 3px solid var(--antique-gold);
+            margin-top: 60px;
+        }
+
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1.5fr;
+            gap: 40px;
+        }
+
+        .footer-brand h2 {
+            color: #F8E7C0;
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .footer-brand p {
+            font-size: 14px;
+            color: #D0C3B0;
+            max-width: 320px;
+        }
+
+        .footer-col h3 {
+            color: var(--antique-gold);
+            font-size: 18px;
+            margin-bottom: 16px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+        }
+
+        .footer-col ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-col ul li a {
+            color: #D0C3B0;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.2s ease;
+        }
+
+        .footer-col ul li a:hover {
+            color: var(--antique-gold);
+        }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 40px auto 0;
+            padding-top: 20px;
+            border-top: 1px solid rgba(233, 223, 206, 0.15);
+            text-align: center;
+            font-size: 13px;
+            color: #9E8F7C;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: 1px solid var(--antique-gold);
+            color: var(--antique-gold);
+            font-size: 24px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 900px) {
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            .mobile-menu-btn {
+                display: block;
+            }
+            .site-nav {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background-color: #24140E;
+                padding: 20px 5%;
+                box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+                gap: 16px;
+            }
+            .site-nav.open {
+                display: flex;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .top-bar {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 4px 12px;
+                padding: 6px 12px;
+                font-size: 11.5px;
+                text-align: center;
+            }
+            .top-bar > div:last-child {
+                white-space: nowrap;
+            }
+            .site-header {
+                padding: 10px 14px;
+            }
+            .site-logo-text {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Announcement Bar -->
+    <div class="top-bar">
+        <div><span>Devotion • Service • Offering</span> | Authentic Sevas in Mysuru & Bengaluru</div>
+        <div>Support: {{ DIVYASEVA_CONTACT_PHONE|default:"+91 95907 14597" }}</div>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="site-header">
+        <a href="{% url 'home' %}" class="site-logo">
+            <img src="{% static 'images/logo.png' %}" alt="DivyaSeva Logo">
+            <span class="site-logo-text">DivyaSeva</span>
+        </a>
+
+        <nav class="site-nav" id="siteNav">
+            <a href="{% url 'home' %}">HOME</a>
+            <a href="{% url 'sevas' %}">TEMPLE SEVAS</a>
+            <a href="{% url 'poojas' %}">HOME POOJAS</a>
+            <a href="{% url 'calendar' %}">SACRED CALENDAR</a>
+            <a href="{% url 'about' %}">ABOUT US</a>
+            <a href="{% url 'contact' %}">CONTACT</a>
+            {% if user.is_authenticated %}
+                {% if user.is_staff %}
+                    <a href="{% url 'admin_portal_dashboard' %}" style="color: var(--antique-gold); font-weight: 700;">ADMIN PORTAL</a>
+                {% endif %}
+                {% if user.priest_profile %}
+                    <a href="{% url 'priest_portal_dashboard' %}" style="color: var(--antique-gold); font-weight: 700;">PRIEST PORTAL</a>
+                {% endif %}
+                <a href="{% url 'dashboard' %}" style="color: var(--warm-ivory);">MY DASHBOARD</a>
+                <a href="{% url 'customer_profile' %}">PROFILE</a>
+                <a href="{% url 'logout' %}">LOGOUT</a>
+            {% else %}
+                <a href="{% url 'login' %}">SIGN IN</a>
+                <a href="{% url 'register' %}" class="btn-gold">REGISTER</a>
+            {% endif %}
+        </nav>
+        <button class="mobile-menu-btn" onclick="toggleMobileNav()" aria-label="Toggle navigation">☰</button>
+    </header>
+
+    <!-- Message Notifications -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content Area -->
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <h2>ॐ DivyaSeva</h2>
+                <p>Connecting devotees with authentic temple sevas and experienced Vedic priests for sacred home rituals.</p>
+                <p style="margin-top: 15px; font-size: 13px; color: var(--antique-gold);">
+                    Locations: Mysuru & Bengaluru, Karnataka
+                </p>
+            </div>
+
+            <div class="footer-col">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'sevas' %}">Temple Sevas</a></li>
+                    <li><a href="{% url 'poojas' %}">Home Poojas</a></li>
+                    <li><a href="{% url 'calendar' %}">Sacred Calendar</a></li>
+                    <li><a href="{% url 'about' %}">About Us</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>Policies</h3>
+                <ul>
+                    <li><a href="{% url 'privacy' %}">Privacy Policy</a></li>
+                    <li><a href="{% url 'terms' %}">Terms & Conditions</a></li>
+                    <li><a href="{% url 'refund' %}">Cancellation & Refund</a></li>
+                    <li><a href="{% url 'contact' %}">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>Devotee Helpdesk</h3>
+                <ul>
+                    <li>📍 Mysuru & Bengaluru, Karnataka</li>
+                    <li>📞 {{ DIVYASEVA_CONTACT_PHONE|default:"+91 95907 14597" }}</li>
+                    <li>✉️ {{ DIVYASEVA_SUPPORT_EMAIL|default:"support@divyaseva.com" }}</li>
+                    <li>🕒 07:00 AM – 09:00 PM IST</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            © 2026 DivyaSeva. All rights reserved. Devotional Services Booking & Management Platform.
+        </div>
+    </footer>
+
+    <script>
+        function toggleMobileNav() {
+            var nav = document.getElementById('siteNav');
+            nav.classList.toggle('open');
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

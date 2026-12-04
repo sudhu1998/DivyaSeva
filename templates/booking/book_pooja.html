@@ -1,0 +1,714 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Book Vedic Home Pooja (Division B) — DivyaSeva{% endblock %}
+
+{% block content %}
+<style>
+    .wizard-wrap {
+        max-width: 900px;
+        margin: 40px auto 80px;
+        padding: 0 20px;
+    }
+
+    .wizard-banner {
+        background: linear-gradient(rgba(24, 61, 50, 0.95), rgba(26, 13, 8, 0.96)),
+                    url("{% static 'images/Goravanahalli Mahalakshmi.png' %}") center/cover no-repeat;
+        color: var(--warm-ivory);
+        padding: 30px;
+        border-radius: 8px 8px 0 0;
+        border-bottom: 3px solid var(--antique-gold);
+    }
+
+    .wizard-banner h1 {
+        font-size: 30px;
+        color: #FFFFFF;
+        margin: 0 0 6px;
+    }
+
+    .wizard-banner p {
+        font-size: 14px;
+        color: #D6CBBA;
+        margin: 0;
+    }
+
+    .stepper-bar {
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-top: none;
+        padding: 20px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        overflow-x: auto;
+    }
+
+    .step-indicator {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #8C7B6B;
+        white-space: nowrap;
+    }
+
+    .step-indicator.active {
+        color: var(--forest-green);
+        font-weight: 700;
+    }
+
+    .step-circle {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #EAE3D5;
+        color: #555555;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .step-indicator.active .step-circle {
+        background: var(--antique-gold);
+        color: #1A0D08;
+    }
+
+    .wizard-content {
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-top: none;
+        border-radius: 0 0 8px 8px;
+        padding: 40px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.04);
+    }
+
+    .section-title {
+        font-size: 20px;
+        color: var(--forest-green);
+        border-bottom: 2px solid var(--antique-gold);
+        padding-bottom: 8px;
+        margin-top: 0;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #443B33;
+        margin-bottom: 6px;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1px solid #D6CBBA;
+        border-radius: 4px;
+        font-family: inherit;
+        font-size: 14px;
+        color: var(--charcoal);
+        background: #FAFAFA;
+        box-sizing: border-box;
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+        border-color: var(--antique-gold);
+        outline: none;
+        background: #FFFFFF;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .form-row-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 15px;
+    }
+
+    .field-error {
+        color: #DC3545;
+        font-size: 12.5px;
+        margin-top: 4px;
+        display: block;
+    }
+
+    .pooja-summary-box {
+        background: var(--warm-ivory);
+        border: 1px solid #E2D7C5;
+        border-radius: 6px;
+        padding: 20px;
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .pooja-summary-info h3 {
+        margin: 0 0 5px;
+        color: var(--forest-green);
+        font-size: 22px;
+    }
+
+    .pooja-summary-info p {
+        margin: 0;
+        font-size: 14px;
+        color: #6B5B4E;
+    }
+
+    .pooja-price-tag {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--forest-green);
+        text-align: right;
+    }
+
+    /* Samagri Options Box */
+    .samagri-selection-box {
+        background: #FDFBF7;
+        border: 1px solid #E2D7C5;
+        border-radius: 6px;
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+
+    .samagri-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px;
+        border: 1px solid #E9DFCE;
+        border-radius: 4px;
+        margin-bottom: 10px;
+        background: #FFFFFF;
+        cursor: pointer;
+    }
+
+    .samagri-option:last-child {
+        margin-bottom: 0;
+    }
+
+    .samagri-option input[type="radio"] {
+        margin-top: 3px;
+    }
+
+    .samagri-text h5 {
+        margin: 0 0 4px;
+        font-size: 15px;
+        color: var(--forest-green);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .samagri-text p {
+        margin: 0;
+        font-size: 13px;
+        color: #666;
+    }
+
+    /* Family Members Box */
+    .family-members-box {
+        background: #FDFBF7;
+        border: 1px solid #EADCC8;
+        border-radius: 6px;
+        padding: 20px;
+        margin-top: 25px;
+        margin-bottom: 25px;
+    }
+
+    .family-row {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 12px;
+        background: #FFFFFF;
+        padding: 10px;
+        border-radius: 4px;
+        border: 1px solid #E9DFCE;
+    }
+
+    .btn-remove-row {
+        background: none;
+        border: none;
+        color: #DC3545;
+        font-size: 18px;
+        cursor: pointer;
+        padding: 4px 8px;
+    }
+
+    .btn-add-family {
+        background: none;
+        border: 1px dashed var(--forest-green);
+        color: var(--forest-green);
+        padding: 8px 16px;
+        border-radius: 4px;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-add-family:hover {
+        background: var(--forest-green);
+        color: #FFFFFF;
+    }
+
+    .review-panel {
+        background: #FDFBF7;
+        border: 2px solid var(--antique-gold);
+        border-radius: 6px;
+        padding: 25px;
+        margin-top: 30px;
+        margin-bottom: 30px;
+    }
+
+    .review-line {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-size: 14.5px;
+        color: #4A4A4A;
+    }
+
+    .review-total {
+        border-top: 2px solid var(--antique-gold);
+        padding-top: 14px;
+        margin-top: 14px;
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--forest-green);
+    }
+
+    .btn-confirm-reservation {
+        display: block;
+        width: 100%;
+        background: var(--antique-gold);
+        color: #1A0D08;
+        padding: 15px;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-confirm-reservation:hover {
+        background: #D6B36D;
+        transform: translateY(-1px);
+    }
+
+    @media (max-width: 750px) {
+        .form-row, .form-row-3 {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+        .family-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="wizard-wrap">
+
+    <div class="wizard-banner">
+        <h1>Book Vedic Home Pooja (Division B)</h1>
+        <p>Certified Vedic Purohits dispatched to your residence in Mysuru & Bengaluru for auspicious domestic ceremonies</p>
+    </div>
+
+    <div class="stepper-bar">
+        <div class="step-indicator active">
+            <span class="step-circle">1</span> Ritual & City
+        </div>
+        <div class="step-indicator active">
+            <span class="step-circle">2</span> Muhurtham & Venue
+        </div>
+        <div class="step-indicator active">
+            <span class="step-circle">3</span> Yajamana Sankalpa
+        </div>
+        <div class="step-indicator active">
+            <span class="step-circle">4</span> 15-Min Reservation
+        </div>
+    </div>
+
+    <div class="wizard-content">
+
+        <!-- Preselected Pooja Overview -->
+        {% if pooja %}
+        <div class="pooja-summary-box">
+            <div class="pooja-summary-info">
+                <span style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--forest-green); letter-spacing: 0.5px;">
+                    {{ pooja.get_category_display }}
+                </span>
+                <h3>{{ pooja.title }}</h3>
+                <p>⏱ Approximate Duration: <strong>{{ pooja.approximate_duration_minutes }} Minutes</strong> • Coverage: <strong>Mysuru &amp; Bengaluru</strong>{% if pooja.includes_video_recording %} • 🎥 Video Included{% endif %}</p>
+            </div>
+            <div>
+                <div class="pooja-price-tag">
+                    ₹{{ pooja.base_price }}
+                </div>
+                <div style="font-size: 12px; color: #7A6F65; text-align: right;">Starting Dakshina</div>
+            </div>
+        </div>
+        {% elif not all_poojas %}
+        <div style="background: #FFF8E6; border: 1px solid #E9D39D; color: #7C5B12; padding: 18px 20px; border-radius: 6px; margin-bottom: 24px; text-align: center;">
+            <strong>Home Poojas Catalogue Pending Configuration</strong><br>
+            <span style="font-size: 13.5px;">No active Home Pooja offerings are currently published. Please check again later or contact our coordinator at {{ DIVYASEVA_CONTACT_PHONE|default:"+91 95907 14597" }}.</span>
+        </div>
+        {% endif %}
+
+        <form method="POST" id="bookingPoojaForm" action="{% if pooja %}{% url 'book_pooja' pooja.id %}{% else %}{% url 'book_pooja' %}{% endif %}">
+            {% csrf_token %}
+
+            <!-- Step 1: City & Pooja Selection -->
+            <h3 class="section-title">1. Service City & Ritual Selection</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id_city">Operating City *</label>
+                    <select name="city_id" id="id_city" required onchange="onCityOrPoojaChanged()">
+                        <option value="">Select Service City</option>
+                        {% for city in cities %}
+                            <option value="{{ city.id }}" {% if selected_city_id == city.id or user.customer_profile.default_city_id == city.id %}selected{% endif %}>
+                                {{ city.name }}, Karnataka
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                {% if not pooja %}
+                <div class="form-group">
+                    <label for="select_pooja">Select Home Pooja *</label>
+                    <select name="pooja_id" id="select_pooja" required onchange="onCityOrPoojaChanged()">
+                        <option value="">Select Ritual</option>
+                        {% for p in all_poojas %}
+                            <option value="{{ p.id }}">{{ p.title }} — ₹{{ p.base_price }} ({{ p.approximate_duration_minutes }} mins)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if not pooja %}
+            <div id="dynamicPoojaCard" class="pooja-summary-box" style="display: none;">
+                <div class="pooja-summary-info">
+                    <span id="dynPoojaCat" style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--forest-green);"></span>
+                    <h3 id="dynPoojaTitle"></h3>
+                    <p id="dynPoojaMeta"></p>
+                    <p id="dynPoojaDesc" style="margin-top: 6px; font-size: 13px; color: #555;"></p>
+                </div>
+                <div>
+                    <div class="pooja-price-tag" id="dynPoojaPrice">₹0.00</div>
+                    <div style="font-size: 12px; color: #7A6F65; text-align: right;">Base Dakshina</div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Step 2: Muhurtham Timing & Residential Venue Address -->
+            <h3 class="section-title">2. Muhurtham Timing & Residential Venue</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id_service_date">Auspicious Date *</label>
+                    <input type="date" name="service_date" id="id_service_date" min="{{ min_date }}" value="{{ form.service_date.value|default:'' }}" required onchange="checkPriestAvailability()">
+                    {% if form.service_date.errors %}<span class="field-error">{{ form.service_date.errors.0 }}</span>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="id_service_time">Preferred Arrival Time / Muhurtham *</label>
+                    <input type="time" name="service_time" id="id_service_time" value="{{ form.service_time.value|default:'07:30' }}" required onchange="checkPriestAvailability()">
+                    {% if form.service_time.errors %}<span class="field-error">{{ form.service_time.errors.0 }}</span>{% endif %}
+                </div>
+            </div>
+            <div id="priestAvailBanner" style="background: #FDFBF7; border: 1px solid #D6CBBA; border-radius: 4px; padding: 11px 14px; font-size: 13.5px; color: #555; margin-bottom: 18px;">
+                ℹ️ Select your operating city, date, and arrival time to verify genuine Purohit availability in your city.
+            </div>
+
+            <div class="form-group">
+                <label for="id_service_address">Residential Address (Venue) *</label>
+                <textarea name="service_address" id="id_service_address" rows="2" placeholder="House/Flat number, Building name, Street address where the pooja is conducted" required>{{ form.service_address.value|default:user.customer_profile.default_address|default:'' }}</textarea>
+                {% if form.service_address.errors %}<span class="field-error">{{ form.service_address.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id_landmark">Nearby Landmark</label>
+                    <input type="text" name="landmark" id="id_landmark" value="{{ form.landmark.value|default:'' }}" placeholder="e.g. Near Ganapathi Temple, Behind School">
+                </div>
+                <div class="form-group">
+                    <label for="id_pincode">Pincode *</label>
+                    <input type="text" name="pincode" id="id_pincode" value="{{ form.pincode.value|default:'' }}" placeholder="6-digit PIN code" required>
+                    {% if form.pincode.errors %}<span class="field-error">{{ form.pincode.errors.0 }}</span>{% endif %}
+                </div>
+            </div>
+
+            <!-- Step 3: Yajamana & Family Sankalpa -->
+            <h3 class="section-title">3. Family Head (Yajamana) Sankalpa Details</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id_full_name">Family Head Full Name *</label>
+                    <input type="text" name="full_name" id="id_full_name" value="{{ form.full_name.value|default:user.get_full_name|default:'' }}" placeholder="Name of Yajamana" required>
+                    {% if form.full_name.errors %}<span class="field-error">{{ form.full_name.errors.0 }}</span>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="id_gotra">Gotra *</label>
+                    <input type="text" name="gotra" id="id_gotra" value="{{ form.gotra.value|default:'' }}" placeholder="e.g. Kashyapa, Bharadwaja, Shiva Gotra" required>
+                    {% if form.gotra.errors %}<span class="field-error">{{ form.gotra.errors.0 }}</span>{% endif %}
+                </div>
+            </div>
+
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label for="id_nakshatra">Janma Nakshatra</label>
+                    <select name="nakshatra" id="id_nakshatra">
+                        {% for code, label in nakshatra_choices %}
+                            <option value="{{ code }}" {% if form.nakshatra.value == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="id_rashi">Rashi (Zodiac)</label>
+                    <select name="rashi" id="id_rashi">
+                        {% for code, label in rashi_choices %}
+                            <option value="{{ code }}" {% if form.rashi.value == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="id_mobile">Primary Mobile (WhatsApp) *</label>
+                    <input type="tel" name="mobile" id="id_mobile" value="{{ form.mobile.value|default:user.customer_profile.phone_number|default:'' }}" placeholder="10-digit mobile" required>
+                    {% if form.mobile.errors %}<span class="field-error">{{ form.mobile.errors.0 }}</span>{% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="id_email">Email Address *</label>
+                <input type="email" name="email" id="id_email" value="{{ form.email.value|default:user.email|default:'' }}" placeholder="Confirmation and receipts sent here" required>
+                {% if form.email.errors %}<span class="field-error">{{ form.email.errors.0 }}</span>{% endif %}
+            </div>
+
+            <!-- Additional Family Members -->
+            <div class="family-members-box">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <div>
+                        <strong style="color: var(--forest-green); font-size: 15px;">Additional Family Members (Optional)</strong>
+                        <div style="font-size: 12.5px; color: #666;">Spouse, children, or parents included in the Sankalpa and blessings.</div>
+                    </div>
+                    <button type="button" class="btn-add-family" onclick="addFamilyRow()">+ Add Family Member</button>
+                </div>
+                <div id="familyContainer">
+                    <!-- Dynamic family rows inserted here -->
+                </div>
+            </div>
+
+            <!-- Step 4: Samagri Requirement -->
+            <h3 class="section-title">4. Samagri Arrangement Options</h3>
+            <div class="samagri-selection-box">
+                <label class="samagri-option">
+                    <input type="radio" name="samagri_arranged_by" value="CUSTOMER" checked>
+                    <div class="samagri-text">
+                        <h5>I will arrange the Samagri at home</h5>
+                        <p>DivyaSeva provides a comprehensive, traditional checklist of flowers, dravyas, and items to keep ready before the Purohit arrives.</p>
+                    </div>
+                </label>
+                <label class="samagri-option">
+                    <input type="radio" name="samagri_arranged_by" value="PLATFORM">
+                    <div class="samagri-text">
+                        <h5>Request DivyaSeva Complete Samagri Kit</h5>
+                        <p>The officiating Vedic Purohit will bring all required authentic ritual items (except fresh boiled milk and clean water from home).</p>
+                    </div>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label for="id_special_instructions">Tradition / Language Preferences (Optional)</label>
+                <textarea name="special_instructions" id="id_special_instructions" rows="2" placeholder="e.g. Smartha tradition / Madhwa tradition / Kannada explanation requested">{{ form.special_instructions.value|default:'' }}</textarea>
+            </div>
+
+            <!-- Review Summary Panel -->
+            <div class="review-panel">
+                <div class="review-line">
+                    <span>Selected City</span>
+                    <span id="summaryPoojaCity">Not selected</span>
+                </div>
+                <div class="review-line">
+                    <span>Selected Home Pooja</span>
+                    <span id="summaryPoojaTitle">{% if pooja %}{{ pooja.title }}{% else %}Not selected{% endif %}</span>
+                </div>
+                <div class="review-line">
+                    <span>Preferred Date &amp; Muhurtham</span>
+                    <span id="summaryPoojaSchedule">Not selected</span>
+                </div>
+                <div class="review-line">
+                    <span>Samagri Option</span>
+                    <span id="summarySamagriChoice">Customer Arranges Samagri</span>
+                </div>
+                <div class="review-line">
+                    <span>Purohit Dakshina (Server-Calculated)</span>
+                    <span id="summaryPoojaPrice">₹{% if pooja %}{{ pooja.base_price }}{% else %}0.00{% endif %}</span>
+                </div>
+                <div class="review-line review-total">
+                    <span>Total Dakshina</span>
+                    <span id="summaryTotalPoojaPrice">₹{% if pooja %}{{ pooja.base_price }}{% else %}0.00{% endif %}</span>
+                </div>
+                <div style="font-size: 12.5px; color: #7A6F65; margin-top: 10px;">
+                    ⏱ Submitting locks a <strong>15-minute temporary reservation</strong> in PostgreSQL strictly matching city and priest schedule availability. Totals are recalculated server-side.
+                </div>
+            </div>
+
+            <button type="submit" id="submitPoojaBtn" class="btn-confirm-reservation">
+                Confirm 15-Minute Home Pooja Reservation →
+            </button>
+        </form>
+
+    </div>
+
+</div>
+{{ pooja_catalog_data|json_script:"pooja-catalog-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const poojaCatalogEl = document.getElementById('pooja-catalog-data');
+    const poojaCatalog = poojaCatalogEl ? JSON.parse(poojaCatalogEl.textContent) : { poojas: [] };
+    const fixedPoojaId = {% if pooja %}{{ pooja.id }}{% else %}null{% endif %};
+    const priestAvailUrl = "{% url 'api_priest_availability' %}";
+    var poojaBasePrice = parseFloat("{{ pooja.base_price|default:'0' }}") || 0;
+
+    function updatePoojaSummary() {
+        var citySel = document.getElementById('id_city');
+        var poojaSel = document.getElementById('select_pooja');
+        var dateEl = document.getElementById('id_service_date');
+        var timeEl = document.getElementById('id_service_time');
+        var samagriChecked = document.querySelector('input[name="samagri_arranged_by"]:checked');
+
+        var cityText = (citySel && citySel.selectedIndex > 0)
+            ? citySel.options[citySel.selectedIndex].text.replace(', Karnataka', '')
+            : 'Not selected';
+        document.getElementById('summaryPoojaCity').textContent = cityText;
+
+        var selectedPooja = null;
+        if (fixedPoojaId) {
+            selectedPooja = poojaCatalog.poojas.find(function(p) { return String(p.id) === String(fixedPoojaId); }) || null;
+        } else if (poojaSel && poojaSel.value) {
+            selectedPooja = poojaCatalog.poojas.find(function(p) { return String(p.id) === String(poojaSel.value); }) || null;
+        }
+
+        if (selectedPooja && !fixedPoojaId) {
+            poojaBasePrice = selectedPooja.price || 0;
+            var card = document.getElementById('dynamicPoojaCard');
+            if (card) {
+                document.getElementById('dynPoojaCat').textContent = selectedPooja.category;
+                document.getElementById('dynPoojaTitle').textContent = selectedPooja.title;
+                var meta = '⏱ ~' + selectedPooja.duration + ' Mins';
+                if (selectedPooja.includes_video_recording) meta += ' • 🎥 Sacred Video Included';
+                document.getElementById('dynPoojaMeta').textContent = meta;
+                document.getElementById('dynPoojaDesc').textContent = selectedPooja.purpose || '';
+                document.getElementById('dynPoojaPrice').textContent = '₹' + poojaBasePrice.toFixed(2);
+                card.style.display = 'flex';
+            }
+            document.getElementById('summaryPoojaTitle').textContent = selectedPooja.title;
+        } else if (!fixedPoojaId) {
+            poojaBasePrice = 0;
+            var cardHide = document.getElementById('dynamicPoojaCard');
+            if (cardHide) cardHide.style.display = 'none';
+            document.getElementById('summaryPoojaTitle').textContent = 'Not selected';
+        }
+
+        document.getElementById('summaryPoojaPrice').textContent = '₹' + poojaBasePrice.toFixed(2);
+        document.getElementById('summaryTotalPoojaPrice').textContent = '₹' + poojaBasePrice.toFixed(2);
+        var dVal = dateEl && dateEl.value ? dateEl.value : '';
+        var tVal = timeEl && timeEl.value ? timeEl.value : '';
+        document.getElementById('summaryPoojaSchedule').textContent = dVal ? (dVal + (tVal ? ' at ' + tVal : '')) : 'Not selected';
+        if (samagriChecked) {
+            document.getElementById('summarySamagriChoice').textContent =
+                samagriChecked.value === 'PLATFORM' ? 'DivyaSeva Complete Samagri Kit' : 'Devotee Arranges Samagri';
+        }
+    }
+
+    function onCityOrPoojaChanged() {
+        updatePoojaSummary();
+        checkPriestAvailability();
+    }
+
+    function checkPriestAvailability() {
+        updatePoojaSummary();
+        var citySel = document.getElementById('id_city');
+        var dateEl = document.getElementById('id_service_date');
+        var timeEl = document.getElementById('id_service_time');
+        var banner = document.getElementById('priestAvailBanner');
+        var submitBtn = document.getElementById('submitPoojaBtn');
+
+        var cityId = citySel ? citySel.value : '';
+        var dateVal = dateEl ? dateEl.value : '';
+        var timeVal = timeEl ? timeEl.value : '';
+
+        if (!banner || !cityId || !dateVal) return;
+
+        banner.textContent = '⏳ Checking verified Purohit schedule for ' + dateVal + '...';
+        var url = priestAvailUrl + '?city_id=' + encodeURIComponent(cityId) + '&date=' + encodeURIComponent(dateVal);
+        if (timeVal) url += '&time=' + encodeURIComponent(timeVal);
+
+        fetch(url)
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.has_availability && data.matches_requested_time) {
+                    banner.style.background = '#E8F5E9';
+                    banner.style.borderColor = '#A5D6A7';
+                    banner.style.color = '#1B5E20';
+                    banner.textContent = '✓ Verified Vedic Purohit available for your selected time. Open windows: ' + data.available_slots.join(', ');
+                    if (submitBtn) submitBtn.disabled = false;
+                } else if (data.has_availability && !data.matches_requested_time) {
+                    banner.style.background = '#FFF8E6';
+                    banner.style.borderColor = '#E9D39D';
+                    banner.style.color = '#7C5B12';
+                    banner.textContent = '⚠ Requested time ' + timeVal + ' is outside open priest windows. Available windows on ' + dateVal + ': ' + data.available_slots.join(', ');
+                    if (submitBtn) submitBtn.disabled = true;
+                } else {
+                    banner.style.background = '#FDF2F2';
+                    banner.style.borderColor = '#F5C6CB';
+                    banner.style.color = '#721C24';
+                    banner.textContent = '✕ No verified Vedic Purohit schedule is available in this city on ' + dateVal + '. Please choose another date or time.';
+                    if (submitBtn) submitBtn.disabled = true;
+                }
+            })
+            .catch(function() {
+                banner.textContent = 'ℹ️ Availability is strictly verified server-side on submission.';
+            });
+    }
+
+    function addFamilyRow() {
+        var container = document.getElementById('familyContainer');
+        var div = document.createElement('div');
+        div.className = 'family-row';
+        div.innerHTML = `
+            <div><input type="text" name="family_name[]" placeholder="Family Member Name" required></div>
+            <div><input type="text" name="family_rel[]" placeholder="Relationship"></div>
+            <div><input type="text" name="family_gotra[]" placeholder="Gotra"></div>
+            <div><input type="text" name="family_nakshatra[]" placeholder="Nakshatra"></div>
+            <div><input type="text" name="family_rashi[]" placeholder="Rashi"></div>
+            <div><button type="button" class="btn-remove-row" onclick="this.closest('.family-row').remove()">✕</button></div>
+        `;
+        container.appendChild(div);
+    }
+
+    document.querySelectorAll('input[name="samagri_arranged_by"]').forEach(function(el) {
+        el.addEventListener('change', updatePoojaSummary);
+    });
+    document.addEventListener('DOMContentLoaded', function() {
+        updatePoojaSummary();
+        checkPriestAvailability();
+    });
+</script>
+{% endblock %}

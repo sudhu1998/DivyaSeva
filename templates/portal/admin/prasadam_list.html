@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Prasadam Logistics Command | DivyaSeva Admin Portal{% endblock %}
+
+{% block content %}
+<style>
+    .portal-wrap {
+        background: #FDFBF7;
+        min-height: 85vh;
+        padding: 40px 20px;
+    }
+    .portal-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    .portal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid var(--antique-gold);
+        padding-bottom: 20px;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    .portal-header h1 {
+        font-size: 26px;
+        color: var(--forest-green);
+        margin: 0;
+    }
+    .badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 11.5px;
+        font-weight: 600;
+    }
+    .badge-success { background: #D4EDDA; color: #155724; }
+    .badge-warning { background: #FFF3CD; color: #856404; }
+    .badge-danger { background: #F8D7DA; color: #721C24; }
+    .badge-info { background: #D1ECF1; color: #0C5460; }
+    .badge-secondary { background: #E2E3E5; color: #383D41; }
+    
+    .filter-bar {
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-radius: 6px;
+        padding: 14px 18px;
+        margin-bottom: 20px;
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .filter-bar select {
+        padding: 6px 12px;
+        border: 1px solid #D6CBBA;
+        border-radius: 4px;
+        font-size: 13px;
+    }
+    .data-table {
+        width: 100%;
+        background: #FFFFFF;
+        border-collapse: collapse;
+        border: 1px solid #E9DFCE;
+        border-radius: 6px;
+        overflow: hidden;
+        font-size: 13px;
+    }
+    .data-table th {
+        background: var(--warm-ivory);
+        color: var(--forest-green);
+        text-align: left;
+        padding: 11px 14px;
+        border-bottom: 1px solid #D6CBBA;
+        font-size: 12px;
+        text-transform: uppercase;
+    }
+    .data-table td {
+        padding: 11px 14px;
+        border-bottom: 1px solid #F0EAE1;
+    }
+</style>
+
+<div class="portal-wrap">
+    <div class="portal-container">
+        
+        <div class="portal-header">
+            <div>
+                <a href="{% url 'admin_portal_dashboard' %}" style="color: var(--forest-green); font-size: 13px; text-decoration: none; font-weight: 600;">
+                    ← Back to Operations Dashboard
+                </a>
+                <h1 style="margin-top: 5px;">Temple Prasadam Logistics &amp; Fulfilment</h1>
+                <div style="font-size: 13.5px; color: #7A6F65; margin-top: 3px;">
+                    Tracking sacred prasadam preparation, packing, and courier delivery for Temple Sevas
+                </div>
+            </div>
+            <div>
+                <a href="{% url 'admin_portal_dashboard' %}" style="display: inline-block; padding: 7px 15px; background: var(--forest-green); color: #fff; border-radius: 4px; text-decoration: none; font-size: 13px; font-weight: 600;">
+                    Command Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <form method="get" action="{% url 'admin_prasadam_list' %}" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; width: 100%;">
+                <div>
+                    <label style="font-size: 12px; font-weight: 600; color: #555; margin-right: 6px;">Status:</label>
+                    <select name="status">
+                        <option value="">All Statuses</option>
+                        {% for code, label in status_choices %}
+                        <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label style="font-size: 12px; font-weight: 600; color: #555; margin-right: 6px;">Courier:</label>
+                    <select name="courier">
+                        <option value="">All Couriers</option>
+                        {% for code, label in courier_choices %}
+                        <option value="{{ code }}" {% if selected_courier == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" style="padding: 6px 14px; background: var(--forest-green); color: #fff; border: none; border-radius: 4px; font-weight: 600; font-size: 13px; cursor: pointer;">
+                    Filter Dispatches
+                </button>
+                <a href="{% url 'admin_prasadam_list' %}" style="padding: 6px 12px; background: #EDE8DE; color: #555; border-radius: 4px; text-decoration: none; font-size: 13px; font-weight: 600;">
+                    Reset
+                </a>
+            </form>
+        </div>
+
+        <!-- Dispatches Table -->
+        <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Booking Ref</th>
+                    <th>Recipient Devotee</th>
+                    <th>Destination</th>
+                    <th>Temple & Seva</th>
+                    <th>Preparation</th>
+                    <th>Dispatch Status</th>
+                    <th>Courier & Tracking</th>
+                    <th>Dates</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in dispatches %}
+                <tr>
+                    <td>
+                        <a href="{% url 'admin_booking_detail' d.booking.booking_id %}" style="color: var(--forest-green); font-weight: 700; text-decoration: underline;">
+                            {{ d.booking.reference_id }}
+                        </a>
+                    </td>
+                    <td>
+                        <strong>{{ d.recipient_name }}</strong><br>
+                        <small style="color: #777;">{{ d.mobile_number }}</small>
+                    </td>
+                    <td>
+                        {{ d.city }} - {{ d.pincode }}<br>
+                        <small style="color: #777;">{{ d.delivery_address|truncatechars:35 }}</small>
+                    </td>
+                    <td>
+                        {% if d.booking.temple_detail %}
+                            {{ d.booking.temple_detail.temple_seva.title }}<br>
+                            <small style="color: #777;">{{ d.booking.temple_detail.temple_seva.temple.name }}</small>
+                        {% else %}
+                            <span>Temple Offering</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge {% if d.preparation_status == 'PACKED' %}badge-success{% elif d.preparation_status == 'READY_FOR_PACKING' %}badge-info{% else %}badge-warning{% endif %}">
+                            {{ d.get_preparation_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if d.dispatch_status == 'DELIVERED' %}
+                            <span class="badge badge-success">Delivered</span>
+                        {% elif d.dispatch_status == 'DISPATCHED' %}
+                            <span class="badge badge-info">Dispatched</span>
+                        {% elif d.dispatch_status == 'PACKED' %}
+                            <span class="badge badge-warning">Packed</span>
+                        {% elif d.dispatch_status == 'DELIVERY_FAILED' %}
+                            <span class="badge badge-danger">Failed</span>
+                        {% else %}
+                            <span class="badge badge-secondary">{{ d.get_dispatch_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if d.tracking_reference %}
+                            <strong>{{ d.get_courier_partner_display }}</strong><br>
+                            <code>{{ d.tracking_reference }}</code>
+                        {% else %}
+                            <span style="color: #888;">Not assigned</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <small>
+                            Dispatch: {{ d.dispatch_date|date:"d M Y"|default:"TBD" }}<br>
+                            Delivery: {{ d.delivery_date|date:"d M Y"|default:"Pending" }}
+                        </small>
+                    </td>
+                    <td>
+                        <a href="{% url 'admin_booking_detail' d.booking.booking_id %}" style="display: inline-block; padding: 4px 10px; background: var(--forest-green); color: #fff; border-radius: 4px; text-decoration: none; font-size: 11.5px; font-weight: 600;">
+                            Update →
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" style="text-align: center; color: #777; padding: 30px;">
+                        No prasadam dispatches match the selected filters.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

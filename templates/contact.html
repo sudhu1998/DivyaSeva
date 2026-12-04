@@ -1,0 +1,359 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact Devotee Helpdesk — DivyaSeva | Mysuru & Bengaluru{% endblock %}
+
+{% block content %}
+<style>
+    .contact-banner {
+        background: linear-gradient(rgba(24, 61, 50, 0.94), rgba(26, 13, 8, 0.96)),
+                    url("{% static 'images/tirupathi.jpg' %}") center/cover no-repeat;
+        color: var(--warm-ivory);
+        padding: 60px 5%;
+        text-align: center;
+        border-bottom: 3px solid var(--antique-gold);
+    }
+
+    .contact-banner h1 {
+        font-size: 42px;
+        color: #FFFFFF;
+        margin-bottom: 12px;
+    }
+
+    .contact-banner p {
+        font-size: 16px;
+        color: #D6CBBA;
+        max-width: 650px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    .contact-container {
+        max-width: 1100px;
+        margin: 50px auto 80px;
+        padding: 0 20px;
+    }
+
+    /* Cards Grid */
+    .contact-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 25px;
+        margin-bottom: 50px;
+    }
+
+    .c-card {
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-radius: 8px;
+        padding: 28px 24px;
+        text-align: center;
+        border-top: 4px solid var(--antique-gold);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    }
+
+    .c-card-icon {
+        font-size: 32px;
+        margin-bottom: 12px;
+        display: inline-block;
+    }
+
+    .c-card h4 {
+        margin: 0 0 8px;
+        font-size: 18px;
+        color: var(--forest-green);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .c-card p {
+        margin: 0 0 10px;
+        font-size: 13.5px;
+        color: #666666;
+    }
+
+    .c-card a {
+        color: var(--forest-green);
+        font-weight: 700;
+        font-size: 15px;
+        text-decoration: none;
+    }
+
+    .c-card a:hover {
+        color: var(--antique-gold);
+    }
+
+    /* Form & Office Row */
+    .contact-main-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 40px;
+        align-items: start;
+    }
+
+    .form-panel {
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-radius: 8px;
+        padding: 35px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    }
+
+    .form-panel h3 {
+        font-size: 24px;
+        color: var(--forest-green);
+        margin-top: 0;
+        margin-bottom: 10px;
+    }
+
+    .form-panel p {
+        font-size: 14px;
+        color: #666666;
+        margin-bottom: 25px;
+    }
+
+    .c-form-group {
+        margin-bottom: 18px;
+    }
+
+    .c-form-group label {
+        display: block;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #443B33;
+        margin-bottom: 6px;
+    }
+
+    .c-form-group input, .c-form-group select, .c-form-group textarea {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1px solid #D6CBBA;
+        border-radius: 4px;
+        font-family: inherit;
+        font-size: 14px;
+        color: var(--charcoal);
+        background: #FAFAFA;
+        box-sizing: border-box;
+    }
+
+    .c-form-group input:focus, .c-form-group select:focus, .c-form-group textarea:focus {
+        border-color: var(--antique-gold);
+        outline: none;
+        background: #FFFFFF;
+    }
+
+    .btn-submit-contact {
+        background: var(--forest-green);
+        color: #FFFFFF;
+        border: none;
+        padding: 14px 28px;
+        border-radius: 4px;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        transition: background 0.2s;
+        width: 100%;
+    }
+
+    .btn-submit-contact:hover {
+        background: var(--muted-emerald);
+    }
+
+    /* Side Info Panel */
+    .side-info-panel {
+        background: var(--warm-ivory);
+        border: 1px solid #DFD5C4;
+        border-radius: 8px;
+        padding: 30px;
+    }
+
+    .side-info-panel h4 {
+        margin: 0 0 15px;
+        font-size: 19px;
+        color: var(--forest-green);
+    }
+
+    .office-block {
+        margin-bottom: 22px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #E2D7C5;
+    }
+
+    .office-block:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .office-block h5 {
+        margin: 0 0 6px;
+        font-size: 15px;
+        color: #1A0D08;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .office-block p {
+        margin: 0;
+        font-size: 13.5px;
+        color: #555555;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 900px) {
+        .contact-main-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<!-- Banner Header -->
+<div class="contact-banner">
+    <h1>Devotee Helpdesk & Inquiries</h1>
+    <p>
+        Have a question about Temple Sevas, Auspicious Muhurthams, or booking a Vedic Purohit for your home in Mysuru or Bengaluru? We are here to assist you with reverence.
+    </p>
+</div>
+
+<!-- Main Container -->
+<div class="contact-container">
+
+    <!-- Contact Cards Grid -->
+    <div class="contact-cards-grid">
+        <div class="c-card">
+            <span class="c-card-icon">📞</span>
+            <h4>Call or WhatsApp</h4>
+            <p>Direct Devotee Helpdesk</p>
+            <a href="tel:+91{{ DIVYASEVA_CONTACT_PHONE_RAW|default:'9590714597' }}">{{ DIVYASEVA_CONTACT_PHONE|default:"+91 95907 14597" }}</a>
+        </div>
+
+        {% if DIVYASEVA_SUPPORT_EMAIL %}
+        <div class="c-card">
+            <span class="c-card-icon">✉️</span>
+            <h4>Email Support</h4>
+            <p>Written Queries & Feedback</p>
+            <a href="mailto:{{ DIVYASEVA_SUPPORT_EMAIL }}">{{ DIVYASEVA_SUPPORT_EMAIL }}</a>
+        </div>
+        {% endif %}
+
+        <div class="c-card">
+            <span class="c-card-icon">🕒</span>
+            <h4>Support Hours</h4>
+            <p>Every Day of the Week</p>
+            <span style="font-size: 14.5px; font-weight: 700; color: var(--forest-green);">
+                07:00 AM – 09:00 PM IST
+            </span>
+        </div>
+
+        <div class="c-card">
+            <span class="c-card-icon">📍</span>
+            <h4>Service Cities</h4>
+            <p>Active Service Hubs</p>
+            <span style="font-size: 14.5px; font-weight: 700; color: var(--forest-green);">
+                Mysuru & Bengaluru
+            </span>
+        </div>
+    </div>
+
+    <!-- Contact Form & Locations Grid -->
+    <div class="contact-main-grid">
+
+        <!-- Form Panel -->
+        <div class="form-panel">
+            <h3>Send Us a Message</h3>
+            <p>Submit your devotional inquiry or service request below. Our team responds promptly.</p>
+
+            <form action="{% url 'contact' %}" method="POST">
+                {% csrf_token %}
+                <div class="c-form-group">
+                    <label for="id_name">Full Name *</label>
+                    <input type="text" id="id_name" name="name" value="{{ form.name.value|default:'' }}" placeholder="Enter your full name" required>
+                    {% if form.name.errors %}<span style="color:#DC3545;font-size:12.5px;">{{ form.name.errors.0 }}</span>{% endif %}
+                </div>
+
+                <div class="c-form-group">
+                    <label for="id_phone_number">Mobile Number (WhatsApp Preferred) *</label>
+                    <input type="tel" id="id_phone_number" name="phone_number" value="{{ form.phone_number.value|default:'' }}" placeholder="10-digit mobile number, e.g. 9876543210" required>
+                    {% if form.phone_number.errors %}<span style="color:#DC3545;font-size:12.5px;">{{ form.phone_number.errors.0 }}</span>{% endif %}
+                </div>
+
+                <div class="c-form-group">
+                    <label for="id_email">Email Address (Optional)</label>
+                    <input type="email" id="id_email" name="email" value="{{ form.email.value|default:'' }}" placeholder="you@example.com">
+                    {% if form.email.errors %}<span style="color:#DC3545;font-size:12.5px;">{{ form.email.errors.0 }}</span>{% endif %}
+                </div>
+
+                <div class="c-form-group">
+                    <label for="id_city">Service City</label>
+                    <select id="id_city" name="city">
+                        <option value="">Select your city (Optional)</option>
+                        {% for city in cities %}
+                        <option value="{{ city.id }}" {% if form.city.value == city.id|stringformat:"s" %}selected{% endif %}>{{ city.name }}, Karnataka</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="c-form-group">
+                    <label for="id_category">Service Category *</label>
+                    <select id="id_category" name="category" required>
+                        <option value="TEMPLE" {% if form.category.value == 'TEMPLE' %}selected{% endif %}>Temple Seva (Division A)</option>
+                        <option value="HOME" {% if form.category.value == 'HOME' %}selected{% endif %}>Home Pooja / Purohit Service (Division B)</option>
+                        <option value="CALENDAR" {% if form.category.value == 'CALENDAR' %}selected{% endif %}>Muhurtham &amp; Panchanga Guidance</option>
+                        <option value="OTHER" {% if form.category.value == 'OTHER' or not form.category.value %}selected{% endif %}>Other Devotional Inquiries</option>
+                    </select>
+                </div>
+
+                <div class="c-form-group">
+                    <label for="id_subject">Subject (Optional)</label>
+                    <input type="text" id="id_subject" name="subject" value="{{ form.subject.value|default:'' }}" placeholder="Brief enquiry subject">
+                </div>
+
+                <div class="c-form-group">
+                    <label for="id_message">Your Inquiry or Message *</label>
+                    <textarea id="id_message" name="message" rows="4" placeholder="Mention the specific Seva, pooja, preferred date, or family requirements..." required>{{ form.message.value|default:'' }}</textarea>
+                    {% if form.message.errors %}<span style="color:#DC3545;font-size:12.5px;">{{ form.message.errors.0 }}</span>{% endif %}
+                </div>
+
+                <button type="submit" class="btn-submit-contact">
+                    Submit Devotee Inquiry ({{ DIVYASEVA_CONTACT_PHONE|default:"+91 95907 14597" }})
+                </button>
+            </form>
+        </div>
+
+        <!-- Regional Offices & Coverage -->
+        <div class="side-info-panel">
+            <h4>Regional Operations</h4>
+
+            <div class="office-block">
+                <h5>📍 Mysuru Service Hub</h5>
+                <p>
+                    Heritage Temple Operations & Cauvery Belt Coordination.<br>
+                    Coverage: Mysuru City, Chamundi Hill area, Srirangapatna, Nanjangud, and surrounding taluks.<br>
+                    <strong>Helpdesk:</strong> {{ DIVYASEVA_CONTACT_PHONE|default:"+91 95907 14597" }}
+                </p>
+            </div>
+
+            <div class="office-block">
+                <h5>📍 Bengaluru Service Hub</h5>
+                <p>
+                    Vedic Purohit Network & Urban Doorstep Operations.<br>
+                    Coverage: Greater Bengaluru, Malleshwaram, Basavanagudi, Jayanagar, Indiranagar, Whitefield, and suburban corridors.<br>
+                    <strong>Helpdesk:</strong> {{ DIVYASEVA_CONTACT_PHONE|default:"+91 95907 14597" }}
+                </p>
+            </div>
+
+            <div class="office-block">
+                <h5>💬 Quick WhatsApp Assistance</h5>
+                <p>
+                    Devotees can instantly message our coordinator on WhatsApp for emergency rituals, shraddha/tithi ceremonies, or immediate priest requirements:
+                </p>
+                <div style="margin-top: 10px;">
+                    <a href="https://wa.me/91{{ DIVYASEVA_CONTACT_PHONE_RAW|default:'9590714597' }}?text=Namaskara,%20I%20have%20an%20inquiry%20regarding%20DivyaSeva%20services." target="_blank" style="color: var(--forest-green); font-weight: 700; text-decoration: none;">
+                        💬 Open WhatsApp Chat ({{ DIVYASEVA_CONTACT_PHONE|default:"+91 95907 14597" }}) →
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

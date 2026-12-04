@@ -1,0 +1,477 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ pooja.title }} — Vedic Home Pooja | DivyaSeva (Mysuru & Bengaluru){% endblock %}
+
+{% block content %}
+<style>
+    .pooja-detail-banner {
+        background: linear-gradient(rgba(24, 61, 50, 0.94), rgba(26, 13, 8, 0.96)),
+                    url("{% static 'images/Goravanahalli Mahalakshmi.png' %}") center/cover no-repeat;
+        color: var(--warm-ivory);
+        padding: 40px 5% 50px;
+        border-bottom: 3px solid var(--antique-gold);
+    }
+
+    .breadcrumb-nav {
+        max-width: 1200px;
+        margin: 0 auto 20px;
+        font-size: 13px;
+        color: #D6CBBA;
+    }
+
+    .breadcrumb-nav a {
+        color: var(--antique-gold);
+        text-decoration: none;
+    }
+
+    .breadcrumb-nav a:hover {
+        text-decoration: underline;
+    }
+
+    .banner-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    .badge-cat {
+        background: var(--antique-gold);
+        color: #1A0D08;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 4px 10px;
+        border-radius: 3px;
+    }
+
+    .badge-time, .badge-location {
+        background: rgba(255, 255, 255, 0.15);
+        color: #FFFFFF;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 3px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .pooja-detail-banner h1 {
+        font-size: 38px;
+        color: #FFFFFF;
+        margin: 0 0 10px;
+        line-height: 1.2;
+    }
+
+    .pooja-subtitle {
+        font-size: 17px;
+        color: #F8E7C0;
+        margin: 0;
+    }
+
+    /* Container Layout */
+    .pooja-detail-container {
+        max-width: 1200px;
+        margin: 40px auto 80px;
+        padding: 0 20px;
+        display: grid;
+        grid-template-columns: 1.8fr 1fr;
+        gap: 40px;
+        align-items: start;
+    }
+
+    .back-nav {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--forest-green);
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        margin-bottom: 25px;
+    }
+
+    .back-nav:hover {
+        color: var(--antique-gold);
+    }
+
+    /* Content Cards */
+    .pooja-box {
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-radius: 8px;
+        padding: 30px;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .pooja-box h2 {
+        font-size: 24px;
+        color: var(--forest-green);
+        border-bottom: 2px solid var(--antique-gold);
+        padding-bottom: 10px;
+        margin-top: 0;
+        margin-bottom: 20px;
+    }
+
+    .pooja-box p {
+        color: #333333;
+        font-size: 15px;
+        line-height: 1.8;
+        margin-bottom: 16px;
+    }
+
+    /* Samagri Checklist Box */
+    .samagri-checklist {
+        background: #FDFBF7;
+        border: 1px solid #EADCC8;
+        border-radius: 8px;
+        padding: 24px;
+        margin-top: 15px;
+    }
+
+    .samagri-preformatted {
+        white-space: pre-line;
+        font-family: inherit;
+        font-size: 14.5px;
+        color: #3B322C;
+        line-height: 1.8;
+    }
+
+    .samagri-note {
+        margin-top: 18px;
+        padding: 12px 16px;
+        background: rgba(198, 161, 91, 0.15);
+        border-left: 4px solid var(--antique-gold);
+        font-size: 13.5px;
+        color: #554433;
+    }
+
+    /* Step Items */
+    .ritual-flow-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .flow-step {
+        display: flex;
+        gap: 16px;
+        background: var(--warm-ivory);
+        padding: 16px 20px;
+        border-radius: 6px;
+        border-left: 4px solid var(--antique-gold);
+    }
+
+    .flow-number {
+        background: var(--forest-green);
+        color: #FFFFFF;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+
+    .flow-body h4 {
+        margin: 0 0 4px;
+        font-size: 16px;
+        color: var(--forest-green);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .flow-body p {
+        margin: 0;
+        font-size: 13.5px;
+        color: #555555;
+    }
+
+    /* Right Sidebar Card */
+    .sidebar-booking {
+        background: #FFFFFF;
+        border: 2px solid var(--antique-gold);
+        border-radius: 8px;
+        padding: 30px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+        position: sticky;
+        top: 90px;
+    }
+
+    .dakshina-head {
+        text-align: center;
+        border-bottom: 1px solid #E9DFCE;
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+    }
+
+    .dakshina-label {
+        font-size: 13px;
+        color: #8C7B6B;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    .dakshina-value {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 42px;
+        font-weight: 700;
+        color: var(--forest-green);
+        line-height: 1;
+    }
+
+    .dakshina-note {
+        font-size: 13px;
+        color: #6B5B4E;
+        margin-top: 8px;
+    }
+
+    .features-list {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 25px;
+    }
+
+    .features-list li {
+        padding: 10px 0;
+        border-bottom: 1px dashed #EDE5D8;
+        font-size: 14px;
+        color: #3B322C;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .features-list li:last-child {
+        border-bottom: none;
+    }
+
+    .features-list li .check-icon {
+        color: var(--antique-gold);
+        font-weight: bold;
+        font-size: 16px;
+    }
+
+    .btn-book-doorstep {
+        display: block;
+        width: 100%;
+        background: var(--antique-gold);
+        color: #1A0D08;
+        text-align: center;
+        padding: 14px 20px;
+        font-size: 16px;
+        font-weight: 700;
+        border-radius: 6px;
+        text-decoration: none;
+        box-sizing: border-box;
+        transition: background 0.2s;
+    }
+
+    .btn-book-doorstep:hover {
+        background: #D6B36D;
+    }
+
+    .priest-badge-box {
+        margin-top: 25px;
+        background: var(--warm-ivory);
+        border: 1px solid #E2D7C5;
+        border-radius: 6px;
+        padding: 16px;
+        text-align: center;
+    }
+
+    .priest-badge-box h5 {
+        margin: 0 0 6px;
+        font-size: 14px;
+        color: var(--forest-green);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .priest-badge-box p {
+        font-size: 13px;
+        color: #555555;
+        margin: 0 0 10px;
+    }
+
+    .priest-badge-box a {
+        color: var(--forest-green);
+        font-weight: 700;
+        text-decoration: none;
+        font-size: 14.5px;
+    }
+
+    @media (max-width: 900px) {
+        .pooja-detail-container {
+            grid-template-columns: 1fr;
+        }
+        .sidebar-booking {
+            position: static;
+        }
+    }
+</style>
+
+<!-- Banner Header -->
+<div class="pooja-detail-banner">
+    <div class="breadcrumb-nav">
+        <a href="{% url 'home' %}">Home</a> &gt; 
+        <a href="{% url 'poojas' %}">Home Poojas</a> &gt; 
+        <span>{{ pooja.title }}</span>
+    </div>
+
+    <div class="banner-inner">
+        <div class="badge-row">
+            <span class="badge-cat">{{ pooja.get_category_display }}</span>
+            <span class="badge-time">⏱ Approx. {{ pooja.approximate_duration_minutes }} Minutes</span>
+            <span class="badge-location">📍 Mysuru & Bengaluru Service</span>
+        </div>
+        <h1>{{ pooja.title }}</h1>
+        <p class="pooja-subtitle">Vedic Home Ritual Performed by Certified Purohits at Your Doorstep</p>
+    </div>
+</div>
+
+<!-- Main Details Layout -->
+<div class="pooja-detail-container">
+
+    <!-- Left Content Column -->
+    <div>
+        <a href="{% url 'poojas' %}" class="back-nav">← Back to Home Poojas Directory</a>
+
+        <!-- Spiritual Purpose Section -->
+        <div class="pooja-box">
+            <h2>Spiritual Purpose & Benefits</h2>
+            <p>{{ pooja.purpose|linebreaks }}</p>
+        </div>
+
+        <!-- Samagri Checklist Section -->
+        <div class="pooja-box">
+            <h2>Samagri & Ritual Materials</h2>
+            <p>
+                To maintain the highest sanctity of the ritual, authentic samagri is essential. Below is the traditional list of materials required for this ceremony.
+            </p>
+
+            <div class="samagri-checklist">
+                <div class="samagri-preformatted">{{ pooja.samagri_list }}</div>
+            </div>
+
+            <div class="samagri-note">
+                💡 <strong>Samagri Arrangement Option:</strong><br>
+                You may choose to prepare the samagri at home following our checklist, or request DivyaSeva to arrange the complete sacred samagri kit brought directly by the Purohit.
+            </div>
+        </div>
+
+        <!-- Ritual Flow -->
+        <div class="pooja-box">
+            <h2>Ritual Procedure & Stages</h2>
+            <p>
+                Every home pooja is conducted patiently according to classical Vedic Shastras:
+            </p>
+
+            <div class="ritual-flow-list">
+                <div class="flow-step">
+                    <div class="flow-number">1</div>
+                    <div class="flow-body">
+                        <h4>Punctual Arrival & Sthala Shuddhi</h4>
+                        <p>The purohit arrives at your designated hour, prepares the sacred alter (Mandapa), and performs purifying sprinkling (Punyahavachana).</p>
+                    </div>
+                </div>
+
+                <div class="flow-step">
+                    <div class="flow-number">2</div>
+                    <div class="flow-body">
+                        <h4>Maha Ganapati Pooja & Sankalpa</h4>
+                        <p>Vighneshwara is invoked to remove all obstacles. A formal Sankalpa is solemnized naming the family head, spouse, children, Gotra, and Nakshatra.</p>
+                    </div>
+                </div>
+
+                <div class="flow-step">
+                    <div class="flow-number">3</div>
+                    <div class="flow-body">
+                        <h4>Main Deity Avahana & Shodashopachara</h4>
+                        <p>Detailed sixteen devotional offerings (Shodashopachara) are rendered with Vedic chants and stotras.</p>
+                    </div>
+                </div>
+
+                <div class="flow-step">
+                    <div class="flow-number">4</div>
+                    <div class="flow-body">
+                        <h4>Maha Mangalarathi & Ashirvachana</h4>
+                        <p>Concludes with camphor flame aarthi, distribution of sacred Raksha and prasada, and Vedic blessings (Mantrakshata) for the entire household.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Priest Qualifications -->
+        <div class="pooja-box">
+            <h2>About DivyaSeva Purohits</h2>
+            <p>
+                Our priests are rigorously verified professionals from recognized Veda Pathashalas across Karnataka. They strictly follow Smartha and Madhwa traditions as requested, maintaining utmost Vedic decorum, punctuality, and clear Kannada/Sanskrit explanation of every mantra's meaning.
+            </p>
+        </div>
+    </div>
+
+    <!-- Right Sidebar Column: Dakshina & Booking -->
+    <div>
+        <div class="sidebar-booking">
+            <div class="dakshina-head">
+                <div class="dakshina-label">Starting Purohit Dakshina</div>
+                <div class="dakshina-value">₹{{ pooja.base_price }}</div>
+                <div class="dakshina-note">Vedic Purohit Service & Complete Ritual Conduct</div>
+            </div>
+
+            <ul class="features-list">
+                <li>
+                    <span class="check-icon">✓</span>
+                    <span><strong>Service Location:</strong> Mysuru or Bengaluru</span>
+                </li>
+                <li>
+                    <span class="check-icon">✓</span>
+                    <span><strong>Duration:</strong> Approx. {{ pooja.approximate_duration_minutes }} Mins</span>
+                </li>
+                <li>
+                    <span class="check-icon">✓</span>
+                    <span><strong>Priest Language:</strong> Kannada, Sanskrit</span>
+                </li>
+                <li>
+                    <span class="check-icon">✓</span>
+                    <span><strong>Family Sankalpa:</strong> Included</span>
+                </li>
+                <li>
+                    <span class="check-icon">✓</span>
+                    <span><strong>Samagri:</strong> Checklist or Kit Add-on</span>
+                </li>
+                <li>
+                    <span class="check-icon">✓</span>
+                    <span><strong>Muhurtham Verification:</strong> Available</span>
+                </li>
+            </ul>
+
+            <a href="{% url 'book_pooja' pooja.id %}" class="btn-book-doorstep">
+                Book This Pooja Online →
+            </a>
+
+            <div class="priest-badge-box">
+                <h5>Need Muhurtham or Date Guidance?</h5>
+                <p>Speak with our chief Vedic coordinator to verify the most auspicious lagna for your family ritual.</p>
+                <a href="https://wa.me/91{{ DIVYASEVA_CONTACT_PHONE_RAW|default:'9590714597' }}?text=Namaskara,%20I%20would%20like%20to%20consult%20regarding%20dates%20for%20{{ pooja.title|urlencode }}%20at%20my%20home." target="_blank">
+                    💬 WhatsApp {{ DIVYASEVA_CONTACT_PHONE|default:"+91 95907 14597" }}
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

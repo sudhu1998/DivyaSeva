@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Privacy Policy — DivyaSeva Devotional Platform{% endblock %}
+
+{% block content %}
+<style>
+    .legal-banner {
+        background: linear-gradient(rgba(24, 61, 50, 0.94), rgba(26, 13, 8, 0.96)),
+                    url("{% static 'images/tirupathi.jpg' %}") center/cover no-repeat;
+        color: var(--warm-ivory);
+        padding: 50px 5%;
+        text-align: center;
+        border-bottom: 3px solid var(--antique-gold);
+    }
+
+    .legal-banner h1 {
+        font-size: 38px;
+        color: #FFFFFF;
+        margin-bottom: 10px;
+    }
+
+    .legal-container {
+        max-width: 900px;
+        margin: 40px auto 80px;
+        padding: 40px;
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    }
+
+    .legal-container h2 {
+        font-size: 24px;
+        color: var(--forest-green);
+        border-bottom: 2px solid var(--antique-gold);
+        padding-bottom: 8px;
+        margin-top: 30px;
+        margin-bottom: 16px;
+    }
+
+    .legal-container h2:first-of-type {
+        margin-top: 0;
+    }
+
+    .legal-container p {
+        font-size: 15px;
+        color: #444444;
+        line-height: 1.8;
+        margin-bottom: 16px;
+    }
+
+    .legal-container ul {
+        margin: 0 0 20px 20px;
+        color: #444444;
+        font-size: 14.5px;
+        line-height: 1.7;
+    }
+
+    .legal-container li {
+        margin-bottom: 8px;
+    }
+
+    .last-updated {
+        font-size: 13px;
+        color: #8C7B6B;
+        margin-bottom: 25px;
+        font-style: italic;
+    }
+</style>
+
+<div class="legal-banner">
+    <h1>Privacy Policy</h1>
+    <p>How DivyaSeva Protects Devotee Information and Sacred Ritual Details</p>
+</div>
+
+<div class="legal-container">
+    <div class="last-updated">Last Updated: November 2026 | Effective Date: November 2026</div>
+
+    <p>
+        At <strong>DivyaSeva</strong>, we deeply respect the sanctity of your devotional offerings and your personal privacy. This Privacy Policy details how we collect, handle, and protect your information across our website and devotional services platform in Mysuru, Bengaluru, and across Karnataka.
+    </p>
+
+    <h2>1. Information We Collect</h2>
+    <p>When you book a Temple Seva or a Home Pooja on DivyaSeva, we collect the following categories of data:</p>
+    <ul>
+        <li><strong>Devotee Contact Details:</strong> Full name, mobile phone number, email address, and residential address (for sacred prasadam dispatch or home priest visits).</li>
+        <li><strong>Sacred Sankalpa Details:</strong> Family member names, Gotra, Janma Nakshatra, and Rashi required strictly by the presiding archaka or Purohit to solemnize your religious sankalpa.</li>
+        <li><strong>Service Preferences:</strong> Preferred seva dates, preferred language for purohit rituals (e.g., Kannada, Sanskrit), and samagri preferences.</li>
+    </ul>
+
+    <h2>2. How We Use Your Sacred Data</h2>
+    <p>Your information is used strictly for fulfilling religious and operational duties:</p>
+    <ul>
+        <li>Transmitting family Gotra and Nakshatra to verified temple archakas and assigned Purohits for accurate sankalpa invocation.</li>
+        <li>Coordinating priest dispatch and doorstep arrival for Home Poojas in Mysuru and Bengaluru.</li>
+        <li>Dispatching sanctified Prasadam, Kumkuma, and sacred Raksha to your verified delivery address.</li>
+        <li>Sending automated transactional booking confirmations, seva photos/videos, and status notifications via WhatsApp and SMS.</li>
+    </ul>
+
+    <h2>3. Payment Information Security</h2>
+    <p>
+        DivyaSeva does not collect, capture, or store your credit card numbers, debit card CVVs, net banking passwords, or UPI PINs on our servers. All financial transactions are processed securely through PCI-DSS compliant, RBI-authorized payment aggregators (such as Razorpay) using end-to-end TLS encryption.
+    </p>
+
+    <h2>4. Non-Disclosure & Confidentiality</h2>
+    <p>
+        We treat your devotional and personal data as sacred. We do <strong>never</strong> sell, rent, trade, or monetize your contact details, family gotras, or booking records to third-party marketing companies, ad networks, or commercial brokers.
+    </p>
+
+    <h2>5. WhatsApp & Communication Consent</h2>
+    <p>
+        By providing your mobile number during booking or inquiry, you consent to receive direct transactional intimations regarding your seva status, priest arrival timings, and prasadam dispatch tracking via WhatsApp and SMS. You may opt out of promotional messages at any time.
+    </p>
+
+    <h2>6. Contact Us Regarding Your Privacy</h2>
+    <p>
+        If you have questions regarding this Privacy Policy or wish to update or delete your customer account information, please contact our data grievance officer at:
+    </p>
+    <p>
+        <strong>DivyaSeva Devotee Helpdesk</strong><br>
+        Email: <a href="mailto:{{ DIVYASEVA_SUPPORT_EMAIL|default:'support@divyaseva.com' }}" style="color: var(--forest-green);">{{ DIVYASEVA_SUPPORT_EMAIL|default:"support@divyaseva.com" }}</a><br>
+        Phone / WhatsApp: <a href="tel:+91{{ DIVYASEVA_CONTACT_PHONE_RAW|default:'9590714597' }}" style="color: var(--forest-green);">{{ DIVYASEVA_CONTACT_PHONE|default:"+91 95907 14597" }}</a><br>
+        Locations: Mysuru & Bengaluru, Karnataka, India.
+    </p>
+</div>
+{% endblock %}

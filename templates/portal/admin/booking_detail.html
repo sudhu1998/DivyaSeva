@@ -1,0 +1,704 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Booking {{ booking.reference_id }} | DivyaSeva Operations{% endblock %}
+
+{% block content %}
+<style>
+    .portal-wrap {
+        background: #FDFBF7;
+        min-height: 85vh;
+        padding: 40px 20px;
+    }
+    .portal-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    .portal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid var(--antique-gold);
+        padding-bottom: 20px;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    .portal-header h1 {
+        font-size: 26px;
+        color: var(--forest-green);
+        margin: 0;
+    }
+    .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .badge-success { background: #D4EDDA; color: #155724; }
+    .badge-warning { background: #FFF3CD; color: #856404; }
+    .badge-danger { background: #F8D7DA; color: #721C24; }
+    .badge-info { background: #D1ECF1; color: #0C5460; }
+    .badge-secondary { background: #E2E3E5; color: #383D41; }
+    
+    .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-bottom: 25px;
+    }
+    @media (max-width: 900px) {
+        .detail-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-radius: 8px;
+        padding: 22px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    }
+    .card h2 {
+        font-size: 17px;
+        color: var(--forest-green);
+        border-bottom: 1px solid #EFE8DD;
+        padding-bottom: 10px;
+        margin-top: 0;
+        margin-bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 7px 0;
+        border-bottom: 1px solid #FAF6F0;
+        font-size: 13.5px;
+    }
+    .info-label {
+        color: #7A6F65;
+        font-weight: 500;
+    }
+    .info-val {
+        color: #222;
+        font-weight: 600;
+        text-align: right;
+    }
+    .action-box {
+        background: #FAF7F2;
+        border: 1px solid #E5DCCE;
+        border-radius: 6px;
+        padding: 16px;
+        margin-top: 15px;
+    }
+    .form-group {
+        margin-bottom: 12px;
+    }
+    .form-group label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #444;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+    }
+    .form-control {
+        width: 100%;
+        padding: 7px 10px;
+        font-size: 13px;
+        border: 1px solid #D6CBBA;
+        border-radius: 4px;
+        background: #FFF;
+        box-sizing: border-box;
+    }
+    .btn {
+        display: inline-block;
+        padding: 7px 15px;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        text-decoration: none;
+        text-align: center;
+    }
+    .btn-primary { background: var(--forest-green); color: #fff; }
+    .btn-primary:hover { background: #1B4332; }
+    .btn-warning { background: #D97706; color: #fff; }
+    .btn-danger { background: #DC3545; color: #fff; }
+    .btn-secondary { background: #6C757D; color: #fff; }
+    
+    .data-table {
+        width: 100%;
+        background: #FFFFFF;
+        border-collapse: collapse;
+        font-size: 13px;
+        margin-top: 10px;
+    }
+    .data-table th {
+        background: var(--warm-ivory);
+        color: var(--forest-green);
+        text-align: left;
+        padding: 9px 12px;
+        border-bottom: 1px solid #D6CBBA;
+        font-size: 11.5px;
+        text-transform: uppercase;
+    }
+    .data-table td {
+        padding: 9px 12px;
+        border-bottom: 1px solid #F0EAE1;
+    }
+</style>
+
+<div class="portal-wrap">
+    <div class="portal-container">
+        
+        <!-- Header -->
+        <div class="portal-header">
+            <div>
+                <a href="{% url 'admin_portal_dashboard' %}" style="color: var(--forest-green); font-size: 13px; text-decoration: none; font-weight: 600;">
+                    ← Back to Operations Dashboard
+                </a>
+                <h1 style="margin-top: 5px;">
+                    Booking {{ booking.reference_id }}
+                    <span style="font-size: 15px; font-weight: normal; color: #666;">({{ booking.get_division_display }})</span>
+                </h1>
+            </div>
+            <div>
+                <span class="badge {% if booking.payment_status == 'PAID' %}badge-success{% else %}badge-warning{% endif %}" style="font-size: 14px; padding: 6px 12px;">
+                    ₹{{ booking.total_amount }} • {{ booking.get_payment_status_display }}
+                </span>
+            </div>
+        </div>
+
+        {% if messages %}
+        <div style="margin-bottom: 20px;">
+            {% for message in messages %}
+            <div style="padding: 12px 16px; border-radius: 4px; margin-bottom: 10px; font-size: 13.5px; 
+                {% if message.tags == 'success' %}background: #D4EDDA; color: #155724; border: 1px solid #C3E6CB;
+                {% elif message.tags == 'error' %}background: #F8D7DA; color: #721C24; border: 1px solid #F5C6CB;
+                {% else %}background: #FFF3CD; color: #856404; border: 1px solid #FFEEBA;{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Two-column info overview -->
+        <div class="detail-grid">
+            <!-- Left: Devotee & Sankalpa Info -->
+            <div class="card">
+                <h2>1. Devotee & Sankalpa Details</h2>
+                <div class="info-row">
+                    <span class="info-label">Full Name</span>
+                    <span class="info-val">{{ booking.full_name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Primary Mobile</span>
+                    <span class="info-val">{{ booking.mobile }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Email Address</span>
+                    <span class="info-val">{{ booking.email }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Sacred Gotra</span>
+                    <span class="info-val">{{ booking.gotra|default:"Kashyapa" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Janma Nakshatra</span>
+                    <span class="info-val">{{ booking.nakshatra|default:"Not specified" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Rashi</span>
+                    <span class="info-val">{{ booking.rashi|default:"Not specified" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">City</span>
+                    <span class="info-val">{{ booking.city.name|default:"Karnataka" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Address</span>
+                    <span class="info-val" style="max-width: 60%;">{{ booking.address }}</span>
+                </div>
+                
+                {% if booking.devotees.exists %}
+                <div style="margin-top: 14px;">
+                    <strong style="font-size: 12px; color: #7A6F65; text-transform: uppercase;">Additional Family Devotees:</strong>
+                    <ul style="margin: 6px 0 0 18px; padding: 0; font-size: 13px;">
+                        {% for d in booking.devotees.all %}
+                        <li>{{ d.full_name }} ({{ d.relationship|default:"Family" }}) — Gotra: {{ d.gotra }}, Nakshatra: {{ d.nakshatra }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Right: Service & Payment Details -->
+            <div class="card">
+                <h2>2. Offering & Payment Information</h2>
+                <div class="info-row">
+                    <span class="info-label">Division</span>
+                    <span class="info-val">{{ booking.get_division_display }}</span>
+                </div>
+                
+                {% if booking.division == 'TEMPLE_SEVA' and booking.temple_detail %}
+                <div class="info-row">
+                    <span class="info-label">Temple Partner</span>
+                    <span class="info-val">{{ booking.temple_detail.temple_seva.temple.name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Seva Title</span>
+                    <span class="info-val">{{ booking.temple_detail.temple_seva.title }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Prasadam Requested</span>
+                    <span class="info-val">
+                        {% if booking.temple_detail.includes_prasad %}
+                            <span class="badge badge-success">Yes (Includes Physical Prasadam)</span>
+                        {% else %}
+                            <span class="badge badge-secondary">No</span>
+                        {% endif %}
+                    </span>
+                </div>
+                {% elif booking.division == 'HOME_POOJA' and booking.home_pooja_detail %}
+                <div class="info-row">
+                    <span class="info-label">Home Pooja Title</span>
+                    <span class="info-val">{{ booking.home_pooja_detail.home_pooja.title }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Samagri Arrangement</span>
+                    <span class="info-val">{{ booking.home_pooja_detail.get_samagri_arranged_by_display }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Service Pincode</span>
+                    <span class="info-val">{{ booking.home_pooja_detail.pincode }}</span>
+                </div>
+                {% endif %}
+
+                <div class="info-row">
+                    <span class="info-label">Service Date</span>
+                    <span class="info-val">{{ booking.service_date|date:"l, d F Y"|default:"TBD" }}</span>
+                </div>
+                {% if seva_availability %}
+                <div class="info-row">
+                    <span class="info-label">Event Capacity (Selected Date)</span>
+                    <span class="info-val">
+                        <strong>{{ seva_availability.remaining_quota }}</strong> remaining of {{ seva_availability.max_bookings }} slots ({{ seva_availability.booked_count }} booked)
+                        <a href="{% url 'admin_temple_quota_manage' booking.temple_detail.temple_seva.id %}" style="font-size: 11.5px; margin-left: 6px; color: var(--forest-green); text-decoration: underline;">Quota</a>
+                    </span>
+                </div>
+                {% endif %}
+                <div class="info-row">
+                    <span class="info-label">Service Time / Muhurtham</span>
+                    <span class="info-val">{{ booking.service_time|time:"h:i A"|default:"Morning Muhurtham" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Payment Status</span>
+                    <span class="info-val">
+                        <span class="badge {% if booking.payment_status == 'PAID' %}badge-success{% else %}badge-warning{% endif %}">
+                            {{ booking.get_payment_status_display }}
+                        </span>
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Master Fulfilment Status</span>
+                    <span class="info-val">
+                        <span class="badge badge-info">{{ booking.get_fulfilment_status_display }}</span>
+                    </span>
+                </div>
+
+                {% if booking.fulfilment_status == 'PENDING_PAYMENT' or booking.fulfilment_status == 'CONFIRMED' or booking.fulfilment_status == 'ASSIGNED' or booking.fulfilment_status == 'SCHEDULED' %}
+                <div style="margin-top: 14px; border-top: 1px solid #EFE8DD; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <span style="font-size: 12px; color: #6B5B4E;">
+                        Eligible cancellation releases slot quota cleanly. Financial refunds require superuser authorization.
+                    </span>
+                    <form method="post" action="{% url 'admin_cancel_booking' booking.booking_id %}" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger" style="font-size: 12px; padding: 6px 12px;" onclick="return confirm('Cancel this eligible booking and release its capacity?');">
+                            Cancel Eligible Booking
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+
+                {% if booking.division == 'HOME_POOJA' %}
+                <div style="margin-top: 15px; border-top: 1px solid #EFE8DD; padding-top: 12px;">
+                    <div style="font-size: 13px; font-weight: 600; color: var(--forest-green); margin-bottom: 6px;">Priest Assignment:</div>
+                    {% if booking.assignments.filter.exists %}
+                        {% for a in booking.assignments.all %}
+                        <div style="font-size: 12.5px; margin-bottom: 4px;">
+                            <strong>Pandit {{ a.priest.full_name }}</strong> ({{ a.priest.phone_number }}) — 
+                            <span class="badge {% if a.status == 'ACCEPTED' %}badge-success{% elif a.status == 'REJECTED' %}badge-danger{% else %}badge-warning{% endif %}">{{ a.get_status_display }}</span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div style="color: #777; font-size: 12.5px;">No priest assigned yet.</div>
+                        <a href="{% url 'admin_assign_booking' booking.booking_id %}" class="btn btn-warning" style="margin-top: 6px; font-size: 12px;">Assign Priest Now →</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sacred Ritual Execution Management Card -->
+        <div class="card" style="margin-bottom: 25px;">
+            <h2>
+                <span>3. Sacred Ritual Execution Management</span>
+                <span class="badge {% if booking.ritual_status == 'COMPLETED' %}badge-success{% elif booking.ritual_status == 'IN_PROGRESS' %}badge-info{% else %}badge-secondary{% endif %}">
+                    {{ booking.get_ritual_status_display }}
+                </span>
+            </h2>
+
+            <div style="font-size: 13.5px; margin-bottom: 12px;">
+                {% if booking.ritual_status == 'COMPLETED' %}
+                    <p style="color: #155724; font-weight: 600; margin: 0 0 6px;">
+                        ✓ Ritual has been marked COMPLETED on {{ booking.ritual_completed_at|date:"d M Y, h:i A" }}
+                        {% if booking.ritual_completed_by %}by {{ booking.ritual_completed_by.username }}{% endif %}.
+                    </p>
+                    {% if booking.ritual_notes %}
+                        <div style="background: #F8F9FA; padding: 10px; border-radius: 4px; font-size: 13px; border-left: 3px solid var(--forest-green);">
+                            <strong>Ritual Notes:</strong> {{ booking.ritual_notes }}
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <p style="color: #666; margin: 0 0 12px;">
+                        Record the performance and completion of the sacred sankalpa, Vedic chants, or temple puja.
+                    </p>
+                    <div class="action-box">
+                        <form method="post" action="{% url 'admin_complete_ritual' booking.booking_id %}">
+                            {% csrf_token %}
+                            <div class="form-group">
+                                <label>Ritual Execution Remarks</label>
+                                <textarea name="notes" rows="2" class="form-control" placeholder="Enter details of completion, Vedic priest officiating, or special offerings made."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">✓ Mark Sacred Ritual Completed</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sacred Ritual Footage & Video Management Card -->
+        <div class="card" style="margin-bottom: 25px;">
+            <h2>
+                <span>4. Sacred Ritual Video Recordings &amp; Devotee Access</span>
+                <span class="badge badge-info">{{ booking.ritual_videos.count }} Video(s)</span>
+            </h2>
+
+            <!-- Existing Videos Table -->
+            {% if booking.ritual_videos.exists %}
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Title & Category</th>
+                        <th>File Size</th>
+                        <th>Uploaded By</th>
+                        <th>Verification Status</th>
+                        <th>Devotee Delivery</th>
+                        <th>Access Count</th>
+                        <th>Operations Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in booking.ritual_videos.all %}
+                    <tr>
+                        <td>
+                            <strong>{{ v.title }}</strong><br>
+                            <small style="color: #777;">{{ v.get_media_type_display }}</small>
+                        </td>
+                        <td>{{ v.file_size_mb }} MB</td>
+                        <td>{{ v.uploaded_by.username|default:"Staff" }}<br><small>{{ v.uploaded_at|date:"d M, h:i A" }}</small></td>
+                        <td>
+                            {% if v.processing_status == 'PROCESSED' %}
+                                <span class="badge badge-success">Verified</span>
+                            {% elif v.processing_status == 'FAILED' %}
+                                <span class="badge badge-danger">Rejected</span>
+                            {% else %}
+                                <span class="badge badge-warning">Pending Review</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if v.delivery_status == 'DELIVERED' and v.is_customer_visible %}
+                                <span class="badge badge-success">Delivered & Visible</span>
+                            {% elif v.delivery_status == 'ACCESS_REVOKED' %}
+                                <span class="badge badge-danger">Access Revoked</span>
+                            {% else %}
+                                <span class="badge badge-secondary">Pending Release</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ v.download_count }} views</td>
+                        <td>
+                            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                <a href="{% url 'stream_ritual_video' v.id %}" target="_blank" class="btn btn-secondary" style="font-size: 11px; padding: 4px 8px;">
+                                    Stream Preview ↗
+                                </a>
+
+                                {% if v.processing_status == 'PENDING' %}
+                                <form method="post" action="{% url 'admin_verify_video' v.id %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="approve">
+                                    <button type="submit" class="btn btn-primary" style="font-size: 11px; padding: 4px 8px;">Approve</button>
+                                </form>
+                                <form method="post" action="{% url 'admin_verify_video' v.id %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="reject">
+                                    <button type="submit" class="btn btn-danger" style="font-size: 11px; padding: 4px 8px;">Reject</button>
+                                </form>
+                                {% elif v.processing_status == 'PROCESSED' and not v.is_customer_visible %}
+                                <form method="post" action="{% url 'admin_deliver_video' v.id %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-primary" style="font-size: 11px; padding: 4px 8px;" onclick="return confirm('Release video to customer and send WhatsApp notification?');">
+                                        Deliver to Devotee →
+                                    </button>
+                                </form>
+                                {% elif v.is_customer_visible %}
+                                <form method="post" action="{% url 'admin_revoke_video' v.id %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-warning" style="font-size: 11px; padding: 4px 8px;" onclick="return confirm('Revoke customer visibility of this footage?');">
+                                        Revoke Access
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="color: #777; font-size: 13.5px;">No sacred ritual videos uploaded yet.</p>
+            {% endif %}
+
+            <!-- Upload New Video Box -->
+            <div class="action-box" style="margin-top: 20px;">
+                <h3 style="font-size: 14px; color: var(--forest-green); margin: 0 0 10px;">Upload Sacred Ritual Footage (Protected Storage)</h3>
+                <form method="post" action="{% url 'admin_upload_video' booking.booking_id %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px;">
+                        <div class="form-group">
+                            <label>Video File (MP4, MOV, MKV, WEBM; Max 500 MB)</label>
+                            {{ video_upload_form.video_file }}
+                        </div>
+                        <div class="form-group">
+                            <label>Video Title</label>
+                            {{ video_upload_form.title }}
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            {{ video_upload_form.media_type }}
+                        </div>
+                        <div class="form-group">
+                            <label>Devotee Notes / Description</label>
+                            {{ video_upload_form.description }}
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Upload to Protected Media Storage</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sacred Prasadam Logistics Card (Temple Seva Only) -->
+        {% if booking.has_prasadam %}
+        <div class="card" style="margin-bottom: 25px;">
+            <h2>
+                <span>5. Sacred Prasadam Logistics &amp; Fulfilment</span>
+                <span class="badge {% if dispatch.dispatch_status == 'DELIVERED' %}badge-success{% elif dispatch.dispatch_status == 'DISPATCHED' %}badge-info{% elif dispatch.dispatch_status == 'PACKED' %}badge-warning{% else %}badge-secondary{% endif %}">
+                    {{ dispatch.get_dispatch_status_display }}
+                </span>
+            </h2>
+
+            <div class="detail-grid" style="margin-bottom: 15px;">
+                <div>
+                    <strong style="font-size: 12px; color: #7A6F65; text-transform: uppercase;">Delivery Recipient Snapshot:</strong>
+                    <div class="info-row">
+                        <span class="info-label">Recipient</span>
+                        <span class="info-val">{{ dispatch.recipient_name }} ({{ dispatch.mobile_number }})</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Delivery Address</span>
+                        <span class="info-val" style="max-width: 65%;">{{ dispatch.delivery_address }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">City & Pincode</span>
+                        <span class="info-val">{{ dispatch.city }} - {{ dispatch.pincode }}</span>
+                    </div>
+                </div>
+
+                <div>
+                    <strong style="font-size: 12px; color: #7A6F65; text-transform: uppercase;">Dispatch & Tracking:</strong>
+                    <div class="info-row">
+                        <span class="info-label">Preparation Stage</span>
+                        <span class="info-val">{{ dispatch.get_preparation_status_display }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Packaging Status</span>
+                        <span class="info-val">{{ dispatch.get_packing_status_display }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Courier Partner</span>
+                        <span class="info-val">{{ dispatch.get_courier_partner_display|default:"Not dispatched" }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Tracking Consignment No.</span>
+                        <span class="info-val"><strong>{{ dispatch.tracking_reference|default:"Pending" }}</strong></span>
+                    </div>
+                    {% if dispatch.expected_delivery_date %}
+                    <div class="info-row">
+                        <span class="info-label">Expected Delivery</span>
+                        <span class="info-val">{{ dispatch.expected_delivery_date|date:"d M Y" }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Prasadam Lifecycle Operational Forms -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <!-- Step A: Preparation & Packaging Update -->
+                <div class="action-box">
+                    <h3 style="font-size: 13.5px; color: var(--forest-green); margin: 0 0 10px;">Step 1: Update Preparation & Packaging</h3>
+                    <form method="post" action="{% url 'admin_update_prasadam_prep' dispatch.id %}">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label>Preparation Stage</label>
+                            {{ prasadam_prep_form.preparation_status }}
+                        </div>
+                        <div class="form-group">
+                            <label>Packaging Status</label>
+                            {{ prasadam_prep_form.packing_status }}
+                        </div>
+                        <div class="form-group">
+                            <label>Log Note</label>
+                            {{ prasadam_prep_form.notes }}
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Update Packaging Status</button>
+                    </form>
+                </div>
+
+                <!-- Step B: Courier Dispatch Form -->
+                <div class="action-box">
+                    <h3 style="font-size: 13.5px; color: var(--forest-green); margin: 0 0 10px;">Step 2: Courier Dispatch & Tracking</h3>
+                    <form method="post" action="{% url 'admin_dispatch_prasadam' dispatch.id %}">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label>Courier Partner</label>
+                            {{ prasadam_dispatch_form.courier_partner }}
+                        </div>
+                        <div class="form-group">
+                            <label>Tracking / Consignment Number</label>
+                            {{ prasadam_dispatch_form.tracking_reference }}
+                        </div>
+                        <div class="form-group">
+                            <label>Expected Delivery Date</label>
+                            {{ prasadam_dispatch_form.expected_delivery_date }}
+                        </div>
+                        <div class="form-group">
+                            <label>Courier Web URL</label>
+                            {{ prasadam_dispatch_form.tracking_url }}
+                        </div>
+                        <button type="submit" class="btn btn-warning" style="width: 100%;">Dispatch & Send WhatsApp Alert</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Confirmation & Exceptions Bar -->
+            {% if dispatch.dispatch_status == 'DISPATCHED' %}
+            <div style="background: #E8F5E9; border: 1px solid #C8E6C9; padding: 14px 18px; border-radius: 6px; margin-top: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <div>
+                    <strong style="color: #2E7D32;">Prasadam in Transit:</strong> Awaiting delivery confirmation from courier / devotee.
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <form method="post" action="{% url 'admin_mark_prasadam_delivered' dispatch.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary" onclick="return confirm('Confirm that prasadam was successfully delivered to devotee?');">
+                            ✓ Confirm Delivered
+                        </button>
+                    </form>
+                    <form method="post" action="{% url 'admin_record_prasadam_exception' dispatch.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('Record courier delivery exception or return?');">
+                            Record Exception
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Notification History -->
+        <div class="card" style="margin-bottom: 25px;">
+            <h2>6. WhatsApp & Customer Notifications History (Phase 8 & 9)</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Created</th>
+                        <th>Recipient</th>
+                        <th>Event Category</th>
+                        <th>Status</th>
+                        <th>Content Preview</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for n in booking.notification_logs.all %}
+                    <tr>
+                        <td style="color: #777;">{{ n.created_at|date:"d M Y, h:i A" }}</td>
+                        <td>{{ n.recipient_target }} ({{ n.get_recipient_type_display }})</td>
+                        <td><code>{{ n.message_type }}</code></td>
+                        <td>
+                            {% if n.status == 'SENT' or n.status == 'DELIVERED' or n.status == 'READ' %}
+                                <span class="badge badge-success">{{ n.get_status_display }}</span>
+                            {% elif n.status == 'QUEUED' %}
+                                <span class="badge badge-warning">{{ n.get_status_display }}</span>
+                            {% else %}
+                                <span class="badge badge-danger">{{ n.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td style="font-size: 12px; color: #555;">{{ n.content|truncatechars:70 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #777; padding: 15px;">
+                            No automated notifications logged for this booking yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Audit Trail -->
+        <div class="card">
+            <h2>7. Operational Audit Trail</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Timestamp (IST)</th>
+                        <th>Actor</th>
+                        <th>Action</th>
+                        <th>Summary</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in audit_logs %}
+                    <tr>
+                        <td style="color: #777;">{{ log.created_at|date:"d M Y, h:i A" }}</td>
+                        <td><strong>{{ log.actor.username|default:"System" }}</strong></td>
+                        <td><span class="badge badge-info">{{ log.get_action_type_display }}</span></td>
+                        <td>{{ log.summary }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; color: #777; padding: 15px;">
+                            No operational audit entries logged for this booking.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,389 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About DivyaSeva — Authentic Devotional Services | Mysuru & Bengaluru{% endblock %}
+
+{% block content %}
+<style>
+    .about-banner {
+        background: linear-gradient(rgba(24, 61, 50, 0.94), rgba(26, 13, 8, 0.96)),
+                    url("{% static 'images/tirupathi.jpg' %}") center/cover no-repeat;
+        color: var(--warm-ivory);
+        padding: 60px 5%;
+        text-align: center;
+        border-bottom: 3px solid var(--antique-gold);
+    }
+
+    .about-banner h1 {
+        font-size: 44px;
+        color: #FFFFFF;
+        margin-bottom: 12px;
+    }
+
+    .about-banner p {
+        font-size: 17px;
+        color: #D6CBBA;
+        max-width: 750px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    .about-container {
+        max-width: 1100px;
+        margin: 50px auto 80px;
+        padding: 0 20px;
+    }
+
+    .story-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 50px;
+        align-items: center;
+        margin-bottom: 60px;
+    }
+
+    .story-text h2 {
+        font-size: 32px;
+        color: var(--forest-green);
+        margin-top: 0;
+        margin-bottom: 18px;
+    }
+
+    .story-text p {
+        font-size: 15px;
+        color: #444444;
+        line-height: 1.8;
+        margin-bottom: 16px;
+    }
+
+    .story-highlight-box {
+        background: #FDFBF7;
+        border: 2px solid var(--antique-gold);
+        border-radius: 8px;
+        padding: 30px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+    }
+
+    .story-highlight-box h3 {
+        font-size: 22px;
+        color: var(--forest-green);
+        margin-top: 0;
+        margin-bottom: 15px;
+    }
+
+    .story-highlight-box ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .story-highlight-box ul li {
+        padding: 10px 0;
+        border-bottom: 1px dashed #E2D7C5;
+        font-size: 14px;
+        color: #554433;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .story-highlight-box ul li:last-child {
+        border-bottom: none;
+    }
+
+    /* Pillars Section */
+    .pillars-section {
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-radius: 8px;
+        padding: 40px;
+        margin-bottom: 60px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    }
+
+    .pillars-section h2 {
+        text-align: center;
+        font-size: 32px;
+        color: var(--forest-green);
+        margin-top: 0;
+        margin-bottom: 35px;
+    }
+
+    .pillars-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 25px;
+    }
+
+    .pillar-card {
+        background: var(--warm-ivory);
+        border: 1px solid #E2D7C5;
+        border-radius: 6px;
+        padding: 22px;
+        text-align: center;
+        border-top: 4px solid var(--antique-gold);
+    }
+
+    .pillar-card .pillar-icon {
+        font-size: 32px;
+        margin-bottom: 12px;
+        display: inline-block;
+    }
+
+    .pillar-card h4 {
+        margin: 0 0 8px;
+        font-size: 17px;
+        color: var(--forest-green);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .pillar-card p {
+        margin: 0;
+        font-size: 13px;
+        color: #666666;
+        line-height: 1.6;
+    }
+
+    /* Dual Division Showcase */
+    .divisions-showcase {
+        margin-bottom: 60px;
+    }
+
+    .divisions-showcase h2 {
+        text-align: center;
+        font-size: 32px;
+        color: var(--forest-green);
+        margin-bottom: 35px;
+    }
+
+    .dual-cards-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+    }
+
+    .div-card {
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-radius: 8px;
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .div-card-a {
+        border-left: 5px solid var(--forest-green);
+    }
+
+    .div-card-b {
+        border-left: 5px solid var(--antique-gold);
+    }
+
+    .div-card h3 {
+        font-size: 24px;
+        color: var(--forest-green);
+        margin-top: 0;
+        margin-bottom: 12px;
+    }
+
+    .div-card p {
+        font-size: 14.5px;
+        color: #555555;
+        line-height: 1.7;
+        margin-bottom: 20px;
+    }
+
+    .btn-card-link {
+        display: inline-block;
+        padding: 10px 20px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 14px;
+        text-align: center;
+    }
+
+    .btn-link-a {
+        background: var(--forest-green);
+        color: #FFFFFF;
+    }
+
+    .btn-link-a:hover {
+        background: var(--muted-emerald);
+    }
+
+    .btn-link-b {
+        background: var(--antique-gold);
+        color: #1A0D08;
+    }
+
+    .btn-link-b:hover {
+        background: #D6B36D;
+    }
+
+    /* Geographic Footprint */
+    .footprint-box {
+        background: #F4EFE6;
+        border: 1px solid #DFD5C4;
+        border-radius: 8px;
+        padding: 35px;
+        text-align: center;
+    }
+
+    .footprint-box h3 {
+        font-size: 26px;
+        color: var(--forest-green);
+        margin-top: 0;
+        margin-bottom: 12px;
+    }
+
+    .footprint-box p {
+        font-size: 15px;
+        color: #554433;
+        max-width: 700px;
+        margin: 0 auto 20px;
+        line-height: 1.7;
+    }
+
+    .city-tags-row {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .city-tag-large {
+        background: #FFFFFF;
+        border: 1px solid var(--antique-gold);
+        padding: 8px 20px;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--forest-green);
+    }
+
+    @media (max-width: 900px) {
+        .story-grid {
+            grid-template-columns: 1fr;
+        }
+        .dual-cards-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<!-- Banner Header -->
+<div class="about-banner">
+    <h1>About DivyaSeva</h1>
+    <p>
+        A dedicated commercial devotional platform rooted in authentic Vedic traditions, connecting devotees with revered temples and certified Vedic priests across Karnataka.
+    </p>
+</div>
+
+<!-- Main Content -->
+<div class="about-container">
+
+    <!-- Story & Heritage Section -->
+    <div class="story-grid">
+        <div class="story-text">
+            <h2>Our Devotional Heritage & Vision</h2>
+            <p>
+                DivyaSeva was founded as an authentic family devotional enterprise with deep roots in Karnataka’s spiritual culture. We recognized a pressing need among devotees living in bustling urban centers and distant towns: accessing verified, traditional Hindu rituals without compromising on Agamic sanctity, ritual purity, or transparent pricing.
+            </p>
+            <p>
+                Whether seeking an Archana at an ancient temple in Mysuru or arranging a Griha Pravesha pooja at a home in Bengaluru, DivyaSeva provides a reliable, dignified bridge between the devotee's heartfelt prayer and sacred Vedic fulfillment.
+            </p>
+            <p>
+                We operate as a genuine, professionally managed commercial platform, ensuring that temple archakas, Vedic purohits, and devotees all benefit from integrity, punctuality, and devotion.
+            </p>
+        </div>
+
+        <div class="story-highlight-box">
+            <h3>The DivyaSeva Difference</h3>
+            <ul>
+                <li>🌿 <strong>100% Authentic Vedic Shastras</strong> — No shortcuts in mantras or rituals.</li>
+                <li>🏛️ <strong>Verified Temple Partnerships</strong> — Direct seva execution at shrines.</li>
+                <li>🕉️ <strong>Veda Pathashala Purohits</strong> — Certified, experienced priests.</li>
+                <li>📦 <strong>Hygienic Prasadam Dispatch</strong> — Consecrated offerings to your home.</li>
+                <li>📱 <strong>Real-Time Devotee Updates</strong> — WhatsApp confirmations and photos.</li>
+                <li>📍 <strong>Rooted in Karnataka</strong> — Deep local heritage in Mysuru & Bengaluru.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Dual Divisions Showcase -->
+    <div class="divisions-showcase">
+        <h2>Two Dedicated Service Divisions</h2>
+        <div class="dual-cards-grid">
+            <div class="div-card div-card-a">
+                <div>
+                    <span style="font-size: 12px; font-weight: 700; color: var(--forest-green); letter-spacing: 1px;">DIVISION A</span>
+                    <h3>Temple Sevas</h3>
+                    <p>
+                        Devotees can sponsor sacred Archana, Abhishekam, and Homams at verified partner temples. The rituals are performed in your family's Gotra and Nakshatra, and sanctified Kumkuma and Prasada are dispatched to your doorstep.
+                    </p>
+                </div>
+                <a href="{% url 'sevas' %}" class="btn-card-link btn-link-a">
+                    Explore Temple Sevas →
+                </a>
+            </div>
+
+            <div class="div-card div-card-b">
+                <div>
+                    <span style="font-size: 12px; font-weight: 700; color: var(--antique-gold); letter-spacing: 1px;">DIVISION B</span>
+                    <h3>Home Poojas</h3>
+                    <p>
+                        Qualified Vedic Purohits arrive at your doorstep in Mysuru or Bengaluru to conduct classical ceremonies including Griha Pravesha, Satyanarayana Vratha, Ayushya Homam, and Navagraha Shanti with complete ritual samagri.
+                    </p>
+                </div>
+                <a href="{% url 'poojas' %}" class="btn-card-link btn-link-b">
+                    Explore Home Poojas →
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pillars / Values -->
+    <div class="pillars-section">
+        <h2>Our Core Devotional Values</h2>
+        <div class="pillars-grid">
+            <div class="pillar-card">
+                <span class="pillar-icon">🕉️</span>
+                <h4>Agama & Vedic Sanatana</h4>
+                <p>Every seva and prayer strictly follows classical scriptures, respectful of Smartha, Madhwa, and traditional customs.</p>
+            </div>
+            <div class="pillar-card">
+                <span class="pillar-icon">⚖️</span>
+                <h4>Transparent Dakshina</h4>
+                <p>No arbitrary pricing or sudden demands. Fixed, transparent dakshina that fairly compensates priests and temple services.</p>
+            </div>
+            <div class="pillar-card">
+                <span class="pillar-icon">🤝</span>
+                <h4>Purohit Welfare</h4>
+                <p>We respect and nurture our scholar-priest community, ensuring respectable remuneration and professional coordination.</p>
+            </div>
+            <div class="pillar-card">
+                <span class="pillar-icon">🛡️</span>
+                <h4>Devotee Privacy</h4>
+                <p>Sacred family gotras, dates of birth, and contact information are strictly guarded and never shared commercially.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Geographic Footprint -->
+    <div class="footprint-box">
+        <h3>Our Service Footprint</h3>
+        <p>
+            DivyaSeva is actively serving devotees across Karnataka with primary operational offices and verified purohit networks in:
+        </p>
+        <div class="city-tags-row">
+            <span class="city-tag-large">📍 Mysuru (Heritage Cultural Capital)</span>
+            <span class="city-tag-large">📍 Bengaluru (Metropolitan Spiritual Hub)</span>
+        </div>
+        <p style="margin-top: 20px; font-size: 14px; color: #6B5B4E;">
+            Expansion to other temple towns across Karnataka is planned in subsequent phases.
+        </p>
+    </div>
+
+</div>
+{% endblock %}

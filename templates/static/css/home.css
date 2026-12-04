@@ -1,0 +1,188 @@
+/* =========================
+   HOME HERO
+========================= */
+
+.home-hero {
+    min-height: calc(100vh - 78px);
+
+    background:
+        linear-gradient(
+            rgba(55, 15, 5, 0.45),
+            rgba(55, 15, 5, 0.50)
+        ),
+        url("/static/images/tirupathi.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    display: flex;
+    align-items: center;
+
+    padding: 70px 9%;
+}
+
+/* =========================
+   HERO CONTENT
+========================= */
+
+.hero-content {
+
+    max-width: 720px;
+
+    text-align: left;
+}
+
+
+.hero-small {
+
+    color: #e3b548;
+
+    font-size: 18px;
+
+    letter-spacing: 3px;
+
+    margin-bottom: 15px;
+
+    text-transform: uppercase;
+}
+
+
+.hero-content h1 {
+
+    font-family: Georgia, "Times New Roman", serif;
+
+    font-size: 68px;
+
+    line-height: 1.05;
+
+    margin-bottom: 20px;
+}
+
+
+.hero-content h1 span {
+
+    color: #e3b548;
+}
+
+
+.hero-content p {
+
+    font-family: Arial, sans-serif;
+
+    font-size: 20px;
+
+    line-height: 1.7;
+
+    max-width: 650px;
+
+    margin-bottom: 35px;
+}
+
+
+/* =========================
+   GOLD BUTTON
+========================= */
+
+.gold-button {
+
+    display: inline-block;
+
+    padding: 17px 42px;
+
+    background: #d9a441;
+
+    color: #351006;
+
+    text-decoration: none;
+
+    font-family: Arial, sans-serif;
+
+    font-size: 16px;
+
+    font-weight: bold;
+
+    letter-spacing: 1px;
+
+    border-radius: 4px;
+
+    transition: 0.3s;
+}
+
+
+.gold-button:hover {
+
+    background: #f0c15a;
+
+    transform: translateY(-2px);
+}
+
+
+/* =========================
+   HOME INTRO
+========================= */
+
+.home-intro {
+
+    background: #f7e8c5;
+
+    padding: 80px 9%;
+}
+
+
+/* =========================
+   LOGO IMAGE
+========================= */
+
+.navbar .logo img {
+
+    width: 48px;
+
+    height: 48px;
+
+    object-fit: contain;
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 900px) {
+
+    .home-hero {
+
+        padding: 60px 7%;
+
+    }
+
+    .hero-content h1 {
+
+        font-size: 48px;
+
+    }
+
+}
+
+
+@media (max-width: 600px) {
+
+    .home-hero {
+
+        min-height: 600px;
+
+    }
+
+    .hero-content h1 {
+
+        font-size: 42px;
+
+    }
+
+    .hero-content p {
+
+        font-size: 17px;
+
+    }
+
+}

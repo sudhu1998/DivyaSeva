@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Devotee Sign In — DivyaSeva{% endblock %}
+
+{% block content %}
+<style>
+    .auth-page-wrap {
+        max-width: 480px;
+        margin: 60px auto 80px;
+        padding: 0 20px;
+    }
+
+    .auth-card {
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-radius: 8px;
+        padding: 40px 35px;
+        box-shadow: 0 6px 25px rgba(0,0,0,0.06);
+        border-top: 4px solid var(--antique-gold);
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .auth-header h1 {
+        font-size: 32px;
+        color: var(--forest-green);
+        margin: 0 0 8px;
+    }
+
+    .auth-header p {
+        font-size: 14.5px;
+        color: #6B5B4E;
+        margin: 0;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #443B33;
+        margin-bottom: 6px;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #D6CBBA;
+        border-radius: 4px;
+        font-family: inherit;
+        font-size: 14px;
+        color: var(--charcoal);
+        background: #FAFAFA;
+        box-sizing: border-box;
+    }
+
+    .form-group input:focus {
+        border-color: var(--antique-gold);
+        outline: none;
+        background: #FFFFFF;
+    }
+
+    .btn-auth-submit {
+        display: block;
+        width: 100%;
+        background: var(--forest-green);
+        color: #FFFFFF;
+        padding: 13px 20px;
+        border-radius: 4px;
+        font-size: 15px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s;
+        margin-top: 25px;
+    }
+
+    .btn-auth-submit:hover {
+        background: var(--muted-emerald);
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid #F0EAE1;
+        font-size: 14px;
+        color: #6B5B4E;
+    }
+
+    .auth-footer a {
+        color: var(--forest-green);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .auth-footer a:hover {
+        text-decoration: underline;
+    }
+
+    .error-box {
+        background: #FDF2F2;
+        border-left: 4px solid #DC3545;
+        padding: 12px 15px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        font-size: 13.5px;
+        color: #721C24;
+    }
+
+    @media (max-width: 480px) {
+        .auth-page-wrap { margin: 28px auto 50px; padding: 0 12px; }
+        .auth-card { padding: 26px 18px; }
+        .auth-header h1 { font-size: 27px; }
+    }
+</style>
+
+<div class="auth-page-wrap">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Devotee Sign In</h1>
+            <p>Access your devotional bookings, family profiles, and ritual updates</p>
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="error-box">
+            {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'login' %}">
+            {% csrf_token %}
+            {% if request.GET.next %}
+                <input type="hidden" name="next" value="{{ request.GET.next }}">
+            {% endif %}
+
+            <div class="form-group">
+                <label for="id_login_identifier">Mobile Number, Email or Username</label>
+                {{ form.login_identifier }}
+                {% if form.login_identifier.errors %}
+                    <span style="color: #DC3545; font-size: 12.5px;">{{ form.login_identifier.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <label for="id_password" style="margin-bottom: 0;">Password</label>
+                    <a href="{% url 'password_reset' %}" style="font-size: 12.5px; color: var(--forest-green); text-decoration: none;">Forgot password?</a>
+                </div>
+                {{ form.password }}
+                {% if form.password.errors %}
+                    <span style="color: #DC3545; font-size: 12.5px;">{{ form.password.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn-auth-submit">Sign In to DivyaSeva</button>
+        </form>
+
+        <div class="auth-footer">
+            New to DivyaSeva? 
+            <a href="{% url 'register' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">Create a Devotee Account</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

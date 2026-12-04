@@ -1,85 +1,605 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends 'base.html' %}
+{% load static %}
 
-    <title>Divya Seva</title>
+{% block title %}DivyaSeva — Sacred Temple Sevas & Vedic Home Poojas | Mysuru & Bengaluru{% endblock %}
 
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f5ead2;
-            text-align: center;
+{% block content %}
+<style>
+    /* =========================================================================
+       HERO SECTION
+       ========================================================================= */
+    .hero-banner {
+        position: relative;
+        background: linear-gradient(rgba(24, 61, 50, 0.88), rgba(26, 13, 8, 0.92)),
+                    url("{% static 'images/tirupathi.jpg' %}") center/cover no-repeat;
+        color: var(--warm-ivory);
+        padding: 90px 5% 80px;
+        text-align: center;
+        border-bottom: 3px solid var(--antique-gold);
+    }
+
+    .hero-badge {
+        display: inline-block;
+        background: rgba(198, 161, 91, 0.2);
+        border: 1px solid var(--antique-gold);
+        color: #F8E7C0;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        padding: 6px 18px;
+        border-radius: 20px;
+        margin-bottom: 20px;
+    }
+
+    .hero-banner h1 {
+        font-size: 52px;
+        font-weight: 700;
+        line-height: 1.2;
+        margin-bottom: 20px;
+        color: #FFFFFF;
+    }
+
+    .hero-banner h1 span {
+        color: #F8E7C0;
+    }
+
+    .hero-banner p {
+        font-size: 18px;
+        max-width: 720px;
+        margin: 0 auto 35px;
+        color: #E2D7C5;
+        line-height: 1.7;
+    }
+
+    .hero-actions {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .btn-hero-primary {
+        background-color: var(--antique-gold);
+        color: #1A0D08;
+        padding: 14px 32px;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-decoration: none;
+        border-radius: 4px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+        transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .btn-hero-primary:hover {
+        background-color: #D6B36D;
+        transform: translateY(-2px);
+    }
+
+    .btn-hero-secondary {
+        background: transparent;
+        color: #FFFFFF;
+        border: 1.5px solid var(--warm-ivory);
+        padding: 14px 32px;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        border-radius: 4px;
+        transition: background-color 0.2s, color 0.2s;
+    }
+
+    .btn-hero-secondary:hover {
+        background: rgba(250, 247, 239, 0.15);
+        color: #F8E7C0;
+    }
+
+    @media (max-width: 600px) {
+        .hero-banner {
+            padding: 40px 16px 36px;
         }
-
-        .hero {
-            min-height: 100vh;
-
-            background-image:
-                linear-gradient(
-                    rgba(0, 0, 0, 0.45),
-                    rgba(0, 0, 0, 0.45)
-                ),
-                url("https://images.unsplash.com/photo-1604608672516-f1b9a1f1f6e5?auto=format&fit=crop&w=2000&q=80");
-
-            background-size: cover;
-            background-position: center;
-
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-
-            color: white;
+        .hero-badge {
+            font-size: 11px;
+            margin-bottom: 12px;
         }
-
-        .hero h1 {
-            font-size: 60px;
-            margin-bottom: 10px;
+        .hero-banner h1 {
+            font-size: 31px;
+            margin-bottom: 12px;
         }
-
-        .hero p {
-            font-size: 22px;
-            margin-bottom: 35px;
+        .hero-banner p {
+            font-size: 15px;
+            margin-bottom: 22px;
+            line-height: 1.55;
         }
-
-        .book-button {
-            display: inline-block;
-            padding: 16px 40px;
-
-            background-color: #d9a441;
-            color: #3b1608;
-
-            text-decoration: none;
-            font-size: 18px;
-            font-weight: bold;
-
-            border-radius: 5px;
+        .btn-hero-primary, .btn-hero-secondary {
+            padding: 12px 22px;
+            width: 100%;
+            max-width: 300px;
+            box-sizing: border-box;
         }
+    }
 
-        .book-button:hover {
-            background-color: #f0c15a;
-        }
-    </style>
-</head>
+    /* =========================================================================
+       CITY SELECTOR STRIP
+       ========================================================================= */
+    .city-strip {
+        background: #FFFFFF;
+        padding: 20px 5%;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
 
-<body>
+    .city-strip-label {
+        font-weight: 600;
+        color: var(--forest-green);
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
 
-    <section class="hero">
+    .city-pill {
+        display: inline-block;
+        padding: 7px 18px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid #DDD3C1;
+        color: var(--charcoal);
+        transition: all 0.2s ease;
+    }
 
-        <h1>Divya Seva</h1>
+    .city-pill:hover, .city-pill.active {
+        background-color: var(--forest-green);
+        color: #FFFFFF;
+        border-color: var(--forest-green);
+    }
 
+    /* =========================================================================
+       SECTION CONTAINERS & HEADINGS
+       ========================================================================= */
+    .section-wrap {
+        max-width: 1200px;
+        margin: 70px auto;
+        padding: 0 20px;
+    }
+
+    .section-header {
+        text-align: center;
+        margin-bottom: 45px;
+    }
+
+    .section-header h2 {
+        font-size: 38px;
+        color: var(--forest-green);
+        margin-bottom: 12px;
+    }
+
+    .section-header p {
+        font-size: 16px;
+        color: #6B5B4E;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .gold-divider {
+        width: 60px;
+        height: 3px;
+        background-color: var(--antique-gold);
+        margin: 15px auto;
+        border-radius: 2px;
+    }
+
+    /* =========================================================================
+       SERVICE CARD GRIDS
+       ========================================================================= */
+    .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+        gap: 30px;
+    }
+
+    .service-card {
+        background: #FFFFFF;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid #EAE3D2;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        transition: transform 0.2s, box-shadow 0.2s;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .service-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+
+    .card-top {
+        background: linear-gradient(135deg, #183D32, #285B49);
+        color: var(--warm-ivory);
+        padding: 20px;
+    }
+
+    .card-category {
+        font-size: 11px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--antique-gold);
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .card-top h3 {
+        font-size: 22px;
+        margin: 0;
+        color: #FFFFFF;
+        line-height: 1.3;
+    }
+
+    .card-temple {
+        font-size: 13px;
+        color: #D3C7B5;
+        margin-top: 6px;
+    }
+
+    .card-body {
+        padding: 22px 20px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .card-desc {
+        font-size: 14px;
+        color: #554A42;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    .card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 15px;
+        border-top: 1px solid #F0EAE1;
+    }
+
+    .card-price {
+        font-size: 22px;
+        font-weight: 700;
+        color: #9E7422;
+        font-family: 'Cormorant Garamond', serif;
+    }
+
+    .card-btn {
+        background: var(--forest-green);
+        color: var(--warm-ivory);
+        padding: 8px 16px;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color 0.2s;
+    }
+
+    .card-btn:hover {
+        background: var(--muted-emerald);
+    }
+
+    /* =========================================================================
+       EMPTY STATES
+       ========================================================================= */
+    .empty-state {
+        text-align: center;
+        padding: 50px 20px;
+        background: #FFFFFF;
+        border-radius: 8px;
+        border: 1px dashed #D6CBBA;
+        max-width: 650px;
+        margin: 0 auto;
+    }
+
+    .empty-state-icon {
+        font-size: 40px;
+        color: var(--antique-gold);
+        margin-bottom: 15px;
+    }
+
+    .empty-state h3 {
+        font-size: 24px;
+        color: var(--forest-green);
+        margin-bottom: 10px;
+    }
+
+    .empty-state p {
+        font-size: 15px;
+        color: #6B5B4E;
+        line-height: 1.6;
+    }
+
+    /* =========================================================================
+       HOW IT WORKS SECTION
+       ========================================================================= */
+    .workflow-section {
+        background: #F3ECE0;
+        padding: 80px 5%;
+        border-top: 1px solid #E5DCCF;
+        border-bottom: 1px solid #E5DCCF;
+    }
+
+    .steps-grid {
+        max-width: 1100px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 30px;
+        text-align: center;
+    }
+
+    .step-box {
+        background: #FFFFFF;
+        padding: 30px 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    }
+
+    .step-num {
+        display: inline-block;
+        width: 38px;
+        height: 38px;
+        line-height: 38px;
+        border-radius: 50%;
+        background: var(--forest-green);
+        color: var(--antique-gold);
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .step-box h4 {
+        font-size: 19px;
+        color: var(--forest-green);
+        margin-bottom: 10px;
+    }
+
+    .step-box p {
+        font-size: 13px;
+        color: #6B5B4E;
+        line-height: 1.6;
+    }
+
+    /* =========================================================================
+       SACRED EVENTS HIGHLIGHT
+       ========================================================================= */
+    .events-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 25px;
+    }
+
+    .event-card {
+        background: #FFFFFF;
+        border-left: 4px solid var(--antique-gold);
+        padding: 24px;
+        border-radius: 6px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+    }
+
+    .event-date {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--forest-green);
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+    }
+
+    .event-card h3 {
+        font-size: 22px;
+        margin-bottom: 10px;
+        color: #1A0D08;
+    }
+
+    .event-card p {
+        font-size: 14px;
+        color: #554A42;
+        line-height: 1.6;
+    }
+
+    .event-source {
+        font-size: 12px;
+        color: #8C7B6C;
+        margin-top: 12px;
+        font-style: italic;
+    }
+</style>
+
+<!-- =========================================================================
+     HERO BANNER
+     ========================================================================= -->
+<section class="hero-banner">
+    <div class="hero-badge">DIVINE GRACE • SACRED TRADITIONS • VEDIC INTEGRITY</div>
+    <h1>Sacred Temple Sevas &<br><span>Authentic Vedic Home Poojas</span></h1>
+    <p>
+        Facilitating genuine devotional rituals in revered temples and bringing qualified Vedic priests
+        directly to your home. Serving devotees across <strong>Mysuru</strong> and <strong>Bengaluru</strong>.
+    </p>
+    <div class="hero-actions">
+        <a href="{% url 'sevas' %}" class="btn-hero-primary">BROWSE TEMPLE SEVAS</a>
+        <a href="{% url 'poojas' %}" class="btn-hero-secondary">EXPLORE HOME POOJAS</a>
+    </div>
+</section>
+
+<!-- =========================================================================
+     CITY SELECTOR STRIP
+     ========================================================================= -->
+<div class="city-strip">
+    <span class="city-strip-label">📍 Service City:</span>
+    <a href="{% url 'home' %}" class="city-pill {% if not selected_city_id %}active{% endif %}">
+        All Available Cities
+    </a>
+    {% for city in cities %}
+    <a href="{% url 'home' %}?city={{ city.id }}" class="city-pill {% if selected_city_id == city.id %}active{% endif %}">
+        {{ city.name }}
+    </a>
+    {% endfor %}
+</div>
+
+<!-- =========================================================================
+     DIVISION A: FEATURED TEMPLE SEVAS
+     ========================================================================= -->
+<section class="section-wrap">
+    <div class="section-header">
+        <h2>Featured Temple Sevas</h2>
+        <div class="gold-divider"></div>
+        <p>Offer prayers and Archanas in your name at verified historic temples in Karnataka.</p>
+    </div>
+
+    {% if featured_sevas %}
+    <div class="cards-grid">
+        {% for seva in featured_sevas %}
+        <div class="service-card">
+            <div class="card-top">
+                <div class="card-category">{{ seva.get_category_display }}</div>
+                <h3>{{ seva.title }}</h3>
+                <div class="card-temple">🛕 {{ seva.temple.name }}, {{ seva.temple.city.name }}</div>
+            </div>
+            <div class="card-body">
+                <p class="card-desc">{{ seva.description|truncatewords:22 }}</p>
+                <div class="card-footer">
+                    <span class="card-price">₹{{ seva.base_price }}</span>
+                    <a href="{% url 'seva_detail' seva.id %}" class="card-btn">VIEW DETAILS →</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div style="text-align: center; margin-top: 40px;">
+        <a href="{% url 'sevas' %}" class="btn-gold">VIEW ALL TEMPLE SEVAS</a>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">🛕</div>
+        <h3>No Temple Sevas Currently Configured</h3>
         <p>
-            Experience Divine Peace
+            Temple sevas for this selection are being finalized with temple authorities.
+            Please choose another city or browse our complete directory.
         </p>
+        <div style="margin-top: 20px;">
+            <a href="{% url 'sevas' %}" class="btn-gold">View Sevas Catalog</a>
+        </div>
+    </div>
+    {% endif %}
+</section>
 
-        <a href="{% url 'poojas' %}" class="book-button">
-            BOOK NOW →
-        </a>
+<!-- =========================================================================
+     HOW IT WORKS WORKFLOW
+     ========================================================================= -->
+<section class="workflow-section">
+    <div class="section-header">
+        <h2>How DivyaSeva Works</h2>
+        <div class="gold-divider"></div>
+        <p>A simple, transparent and strictly traditional process for every ritual.</p>
+    </div>
 
-    </section>
+    <div class="steps-grid">
+        <div class="step-box">
+            <span class="step-num">1</span>
+            <h4>Select Ritual</h4>
+            <p>Choose an authentic temple seva or home pooja for your sacred milestone.</p>
+        </div>
+        <div class="step-box">
+            <span class="step-num">2</span>
+            <h4>Enter Sankalpa</h4>
+            <p>Provide family gotra, nakshatra, and address details for sacred recitation.</p>
+        </div>
+        <div class="step-box">
+            <span class="step-num">3</span>
+            <h4>Qualified Fulfilment</h4>
+            <p>The seva is performed by authorized temple priests or at your home.</p>
+        </div>
+        <div class="step-box">
+            <span class="step-num">4</span>
+            <h4>Receive Blessings</h4>
+            <p>Receive ritual completion updates and sacred prasadam delivery.</p>
+        </div>
+    </div>
+</section>
 
-</body>
-</html>
+<!-- =========================================================================
+     DIVISION B: POPULAR HOME POOJAS
+     ========================================================================= -->
+<section class="section-wrap">
+    <div class="section-header">
+        <h2>Sacred Home Poojas</h2>
+        <div class="gold-divider"></div>
+        <p>Vedic ceremonies performed at your home by experienced priests serving Mysuru & Bengaluru.</p>
+    </div>
+
+    {% if popular_poojas %}
+    <div class="cards-grid">
+        {% for pooja in popular_poojas %}
+        <div class="service-card">
+            <div class="card-top" style="background: linear-gradient(135deg, #2D1E16, #4A3326);">
+                <div class="card-category">{{ pooja.get_category_display }}</div>
+                <h3>{{ pooja.title }}</h3>
+                <div class="card-temple">⏳ ~{{ pooja.approximate_duration_minutes }} Minutes</div>
+            </div>
+            <div class="card-body">
+                <p class="card-desc">{{ pooja.purpose|truncatewords:20 }}</p>
+                <div class="card-footer">
+                    <span class="card-price">₹{{ pooja.base_price }}</span>
+                    <a href="{% url 'pooja_detail' pooja.id %}" class="card-btn">VIEW RITUAL →</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div style="text-align: center; margin-top: 40px;">
+        <a href="{% url 'poojas' %}" class="btn-gold">VIEW ALL HOME POOJAS</a>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">🕉️</div>
+        <h3>Home Poojas Catalog Updating</h3>
+        <p>
+            Vedic rituals for home ceremonies are being published.
+            Please explore our sacred calendar or contact our helpdesk.
+        </p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- =========================================================================
+     SACRED CALENDAR PREVIEW
+     ========================================================================= -->
+{% if upcoming_events %}
+<section class="section-wrap" style="margin-bottom: 80px;">
+    <div class="section-header">
+        <h2>Upcoming Sacred Events & Festivals</h2>
+        <div class="gold-divider"></div>
+        <p>Verified regional festival dates according to authentic Karnataka Panchanga.</p>
+    </div>
+
+    <div class="events-grid">
+        {% for event in upcoming_events %}
+        <div class="event-card">
+            <div class="event-date">📅 {{ event.event_date|date:"l, d F Y" }}</div>
+            <h3>{{ event.title }}</h3>
+            {% if event.tithi %}<p style="font-weight: 600; color: #7B4B1C; font-size: 13px;">Tithi: {{ event.tithi }}</p>{% endif %}
+            <p>{{ event.description|truncatewords:20 }}</p>
+            <div class="event-source">Verified Source: {{ event.source_verification }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    <div style="text-align: center; margin-top: 35px;">
+        <a href="{% url 'calendar' %}" class="btn-gold">VIEW FULL SACRED CALENDAR</a>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

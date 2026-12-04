@@ -1,0 +1,262 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ temple.name }} | DivyaSeva Admin Portal{% endblock %}
+
+{% block content %}
+<style>
+    .portal-wrap { background: #FDFBF7; min-height: 85vh; padding: 40px 20px; }
+    .portal-container { max-width: 1100px; margin: 0 auto; }
+    .portal-header {
+        display: flex; justify-content: space-between; align-items: center;
+        border-bottom: 2px solid var(--antique-gold); padding-bottom: 20px; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;
+    }
+    .portal-header h1 { font-size: 26px; color: var(--forest-green); margin: 0; }
+    .detail-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 25px; }
+    .content-box {
+        background: #FFFFFF; border: 1px solid #E9DFCE; border-radius: 8px; padding: 25px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 25px;
+    }
+    .content-box h3 {
+        margin: 0 0 15px; font-size: 18px; color: var(--forest-green); border-bottom: 1px solid #E2D7C5; padding-bottom: 8px;
+    }
+    .data-table {
+        width: 100%; border-collapse: collapse; font-size: 13.5px;
+    }
+    .data-table th {
+        background: var(--warm-ivory); color: var(--forest-green); text-align: left; padding: 10px 14px; border-bottom: 1px solid #D6CBBA;
+    }
+    .data-table td { padding: 10px 14px; border-bottom: 1px solid #F0EAE1; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+    .badge-ACTIVE { background: #D4EDDA; color: #155724; }
+    .badge-VERIFIED { background: #D1ECF1; color: #0C5460; }
+    .badge-PENDING_VERIFICATION { background: #FFF3CD; color: #856404; }
+    .badge-UNDER_REVIEW { background: #E2E3E5; color: #383D41; }
+    .badge-SUSPENDED, .badge-INACTIVE { background: #F8D7DA; color: #721C24; }
+    .btn-action {
+        display: inline-block; background: var(--forest-green); color: #FFF; padding: 8px 16px;
+        border-radius: 4px; text-decoration: none; font-weight: 700; font-size: 13px; border: none; cursor: pointer;
+    }
+    .btn-action:hover { background: var(--muted-emerald); }
+    @media (max-width: 800px) { .detail-grid { grid-template-columns: 1fr; } }
+</style>
+
+<div class="portal-wrap">
+    <div class="portal-container">
+        
+        <div style="margin-bottom: 15px;">
+            <a href="{% url 'admin_temples_list' %}" style="color: var(--forest-green); text-decoration: none; font-weight: 600; font-size: 13.5px;">
+                ← Back to Temple Partners Directory
+            </a>
+        </div>
+
+        <div class="portal-header">
+            <div>
+                <h1>{{ temple.name }}</h1>
+                <div style="font-size: 14px; color: #7A6F65; margin-top: 4px;">
+                    ॐ Presiding Deity: <strong>{{ temple.deity|default:"Pending update" }}</strong> • {{ temple.city.name }}
+                </div>
+            </div>
+            <div>
+                <span class="badge badge-{{ temple.status }}" style="font-size: 13px; padding: 6px 12px;">
+                    {{ temple.get_status_display }}
+                </span>
+                {% if temple.is_active and temple.is_verified %}
+                <a href="{% url 'sevas' %}?temple={{ temple.id }}" target="_blank" class="btn-action" style="margin-left: 8px; background: #FAF7EF; color: var(--forest-green); border: 1px solid var(--forest-green);">
+                    Preview Public Listing ↗
+                </a>
+                {% endif %}
+                <a href="{% url 'admin_temple_edit' temple.id %}" class="btn-action" style="margin-left: 10px;">
+                    Edit Temple Details
+                </a>
+            </div>
+        </div>
+
+        {% if missing_profile_fields %}
+        <div style="background: #FFF8E6; border-left: 4px solid #D97706; padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 13.5px; color: #7C5B12;">
+            <strong>Partner Onboarding Profile Pending:</strong> Waiting for official business information for:
+            <em>{{ missing_profile_fields|join:", " }}</em>.
+            <a href="{% url 'admin_temple_edit' temple.id %}" style="color: var(--forest-green); font-weight: 700; margin-left: 6px;">Complete Profile →</a>
+        </div>
+        {% endif %}
+
+        <div class="detail-grid">
+            <!-- Left: Sevas Offered and Quotas -->
+            <div>
+                <div class="content-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 style="margin: 0; border: none; padding: 0;">Authorized Temple Sevas</h3>
+                        <a href="{% url 'admin_temple_seva_create' temple.id %}" class="btn-action" style="font-size: 12px; padding: 6px 12px;">
+                            + Add New Seva
+                        </a>
+                    </div>
+
+                    <div class="table-responsive" style="overflow-x: auto; width: 100%;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Seva Title</th>
+                                <th>Category</th>
+                                <th>Dakshina</th>
+                                <th>Bookings</th>
+                                <th>Daily Quota</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in sevas %}
+                            <tr>
+                                <td>
+                                    <strong>{{ s.title }}</strong>
+                                    <div style="font-size: 11.5px; color: #777;">
+                                        ⏱ ~{{ s.duration_minutes }} mins • {% if s.includes_video_recording %}🎥 Video{% else %}No Video{% endif %}{% if s.is_prasad_available %} • 📦 +₹{{ s.prasad_extra_charge }}{% endif %}
+                                    </div>
+                                </td>
+                                <td>{{ s.get_category_display }}</td>
+                                <td>₹{{ s.base_price }}</td>
+                                <td>{{ s.bookings_count|default:0 }}</td>
+                                <td>
+                                    <a href="{% url 'admin_temple_quota_manage' s.id %}" style="color: var(--forest-green); font-weight: 600; text-decoration: underline;">
+                                        Manage Quota →
+                                    </a>
+                                </td>
+                                <td>
+                                    {% if s.is_active %}
+                                        <span class="badge badge-ACTIVE">Active</span>
+                                    {% else %}
+                                        <span class="badge badge-INACTIVE">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td style="white-space: nowrap;">
+                                    <a href="{% url 'admin_temple_seva_edit' s.id %}" style="font-size: 12px; color: var(--forest-green); font-weight: 600; margin-right: 8px;">Edit</a>
+                                    <a href="{% url 'admin_temple_quota_manage' s.id %}" style="font-size: 12px; color: #555; margin-right: 8px;">Calendar</a>
+                                    <form method="POST" action="{% url 'admin_temple_seva_toggle' s.id %}" style="display: inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" style="background: none; border: 1px solid #C0B09E; border-radius: 3px; padding: 2px 7px; font-size: 11px; cursor: pointer;">
+                                            {% if s.is_active %}Disable{% else %}Enable{% endif %}
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: #777; padding: 25px;">
+                                    No sevas configured yet for this temple. Click "+ Add New Seva" to add rituals.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+
+                <!-- Recent Bookings for This Temple -->
+                <div class="content-box">
+                    <h3>Recent Seva Bookings for {{ temple.name }}</h3>
+                    <div class="table-responsive" style="overflow-x: auto; width: 100%;">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Reference</th><th>Seva</th><th>Date</th><th>Captured Total</th><th>Payment</th><th>Fulfilment</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for b in temple_bookings %}
+                            <tr>
+                                <td><a href="{% url 'admin_booking_detail' b.booking_id %}">{{ b.reference_id }}</a></td>
+                                <td>{{ b.temple_detail.temple_seva.title }}</td>
+                                <td>{{ b.service_date }}</td>
+                                <td>₹{{ b.total_amount }}</td>
+                                <td>{{ b.get_payment_status_display }}</td>
+                                <td>{{ b.get_fulfilment_status_display }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" style="text-align: center; color: #777;">No bookings recorded yet for this temple.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+
+                <!-- Price Audit Trail -->
+                <div class="content-box">
+                    <h3>Service Price Audit History</h3>
+                    <div class="table-responsive" style="overflow-x: auto; width: 100%;">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Date</th><th>Seva</th><th>Old</th><th>New</th><th>By</th><th>Reason</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for log in price_audit_logs %}
+                            <tr>
+                                <td>{{ log.created_at|date:"d M Y, h:i A" }}</td>
+                                <td>{{ log.service_title }}</td>
+                                <td>₹{{ log.old_price }}</td>
+                                <td><strong>₹{{ log.new_price }}</strong></td>
+                                <td>{{ log.changed_by.username|default:"System" }}</td>
+                                <td>{{ log.reason_notes|default:"—" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" style="text-align: center; color: #777;">No price changes logged yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+
+                <!-- Description & Notes -->
+                <div class="content-box">
+                    <h3>Temple Description & Significance</h3>
+                    <p style="font-size: 14px; line-height: 1.7; color: #444;">
+                        {{ temple.description|default:"No description provided yet." }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Metadata & Status Update -->
+            <div>
+                <!-- Status Change Box -->
+                <div class="content-box">
+                    <h3>Partnership Verification Status</h3>
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="update_status" value="1">
+                        <div style="margin-bottom: 12px;">
+                            <label style="display: block; font-size: 12.5px; font-weight: 600; color: #555; margin-bottom: 4px;">Update Status:</label>
+                            <select name="status" style="width: 100%; padding: 8px; border: 1px solid #D6CBBA; border-radius: 4px; font-size: 13.5px;">
+                                <option value="PENDING_VERIFICATION" {% if temple.status == 'PENDING_VERIFICATION' %}selected{% endif %}>Pending Verification</option>
+                                <option value="UNDER_REVIEW" {% if temple.status == 'UNDER_REVIEW' %}selected{% endif %}>Under Review</option>
+                                <option value="VERIFIED" {% if temple.status == 'VERIFIED' %}selected{% endif %}>Verified</option>
+                                <option value="ACTIVE" {% if temple.status == 'ACTIVE' %}selected{% endif %}>Active</option>
+                                <option value="SUSPENDED" {% if temple.status == 'SUSPENDED' %}selected{% endif %}>Suspended</option>
+                                <option value="INACTIVE" {% if temple.status == 'INACTIVE' %}selected{% endif %}>Inactive</option>
+                            </select>
+                        </div>
+
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; font-size: 12.5px; font-weight: 600; color: #555; margin-bottom: 4px;">Admin Audit Notes:</label>
+                            <textarea name="admin_notes" rows="3" style="width: 100%; padding: 8px; border: 1px solid #D6CBBA; border-radius: 4px; font-size: 13px;" placeholder="Document verification checks, committee contact, or suspension reasons...">{{ temple.admin_notes }}</textarea>
+                        </div>
+
+                        <button type="submit" class="btn-action" style="width: 100%; text-align: center;">
+                            Save Status & Log Audit
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Location & Contact Box -->
+                <div class="content-box">
+                    <h3>Location & Administration</h3>
+                    <div style="font-size: 13.5px; line-height: 1.8; color: #444;">
+                        <div><strong>City:</strong> {{ temple.city.name }} ({{ temple.city.code }})</div>
+                        <div><strong>Address:</strong> {{ temple.address|default:"Pending manager update" }}</div>
+                        <div><strong>Contact Person:</strong> {{ temple.contact_person|default:"Pending manager update" }}</div>
+                        <div><strong>Contact Phone:</strong> {{ temple.contact_phone|default:"Pending manager update" }}</div>
+                        <div><strong>Onboarded Date:</strong> {{ temple.created_at|date:"d M Y" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

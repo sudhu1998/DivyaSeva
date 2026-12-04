@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile | DivyaSeva Priest Portal{% endblock %}
+
+{% block content %}
+<style>
+    .priest-wrap { background: #FDFBF7; min-height: 85vh; padding: 40px 20px; }
+    .priest-container { max-width: 800px; margin: 0 auto; }
+    .priest-header {
+        display: flex; justify-content: space-between; align-items: center;
+        border-bottom: 2px solid var(--antique-gold); padding-bottom: 20px; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;
+    }
+    .priest-header h1 { font-size: 26px; color: var(--forest-green); margin: 0; }
+    .priest-nav { display: flex; gap: 12px; flex-wrap: wrap; }
+    .nav-pill {
+        padding: 8px 16px; background: #FFFFFF; border: 1px solid #D6CBBA; border-radius: 4px;
+        color: var(--forest-green); font-weight: 600; text-decoration: none; font-size: 13.5px;
+    }
+    .nav-pill:hover, .nav-pill.active { background: var(--forest-green); color: #FFFFFF; border-color: var(--forest-green); }
+    .profile-card {
+        background: #FFFFFF; border: 1px solid #E9DFCE; border-radius: 8px; padding: 35px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+    }
+    .profile-card h3 {
+        margin: 0 0 20px; font-size: 20px; color: var(--forest-green); border-bottom: 1px solid #E2D7C5; padding-bottom: 10px;
+    }
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-size: 13.5px; font-weight: 600; color: #555; margin-bottom: 5px; }
+    .form-group input, .form-group textarea {
+        width: 100%; padding: 10px 12px; border: 1px solid #D6CBBA; border-radius: 4px; font-size: 14px;
+        box-sizing: border-box; background: #FAFAFA;
+    }
+    .btn-save {
+        background: var(--forest-green); color: #FFF; padding: 12px 24px; border-radius: 4px;
+        font-weight: 700; border: none; cursor: pointer; font-size: 14.5px;
+    }
+    .btn-save:hover { background: var(--muted-emerald); }
+    .read-only-box {
+        background: #FDFBF7; border: 1px dashed #D6CBBA; border-radius: 6px; padding: 15px 20px;
+        margin-bottom: 25px; font-size: 13.5px; line-height: 1.8; color: #555;
+    }
+</style>
+
+<div class="priest-wrap">
+    <div class="priest-container">
+        
+        <div class="priest-header">
+            <div>
+                <h1>Pandit Profile & Credentials</h1>
+                <div style="font-size: 13.5px; color: #7A6F65; margin-top: 4px;">
+                    Pandit {{ priest.full_name }} • Verified Vedic Purohit
+                </div>
+            </div>
+            <div class="priest-nav">
+                <a href="{% url 'priest_portal_dashboard' %}" class="nav-pill">My Dashboard</a>
+                <a href="{% url 'priest_assignments_list' %}" class="nav-pill">Assigned Poojas</a>
+                <a href="{% url 'priest_availability_manage' %}" class="nav-pill">My Schedule & Leave</a>
+                <a href="{% url 'priest_profile' %}" class="nav-pill active">My Profile</a>
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <h3>Verified Operational Dossier</h3>
+            
+            <div class="read-only-box">
+                <div><strong>Full Name:</strong> Pandit {{ priest.full_name }}</div>
+                <div><strong>Mobile:</strong> {{ priest.phone_number }}</div>
+                <div><strong>Operating City:</strong> {{ priest.city.name|default:"Mysuru & Bengaluru" }}</div>
+                <div><strong>Veda Pathashala / Qualifications:</strong> {{ priest.qualifications|default:"Verified Traditional Training" }}</div>
+                <div><strong>Religious Tradition:</strong> {{ priest.religious_tradition|default:"Smartha / Vedic Sampradaya" }}</div>
+                <div><strong>Experience:</strong> {{ priest.experience_years }} Years</div>
+                <div><strong>Verification Status:</strong> <strong style="color: #155724;">{{ priest.get_status_display }}</strong></div>
+                <div style="font-size: 12px; color: #888; margin-top: 6px;">
+                    * Certified qualifications and operating cities are verified by DivyaSeva Administration and can only be altered by coordinators.
+                </div>
+            </div>
+
+            <h3>Update Self-Service Bio & Languages</h3>
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-group">
+                    <label>{{ field.label }}</label>
+                    {{ field }}
+                    {% for err in field.errors %}
+                        <span style="color: #DC3545; font-size: 12px;">{{ err }}</span>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+
+                <div style="margin-top: 25px;">
+                    <button type="submit" class="btn-save">
+                        Save Profile Updates
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

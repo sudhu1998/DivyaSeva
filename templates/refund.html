@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Cancellation & Refund Policy — DivyaSeva Devotional Platform{% endblock %}
+
+{% block content %}
+<style>
+    .legal-banner {
+        background: linear-gradient(rgba(24, 61, 50, 0.94), rgba(26, 13, 8, 0.96)),
+                    url("{% static 'images/tirupathi.jpg' %}") center/cover no-repeat;
+        color: var(--warm-ivory);
+        padding: 50px 5%;
+        text-align: center;
+        border-bottom: 3px solid var(--antique-gold);
+    }
+
+    .legal-banner h1 {
+        font-size: 38px;
+        color: #FFFFFF;
+        margin-bottom: 10px;
+    }
+
+    .legal-container {
+        max-width: 900px;
+        margin: 40px auto 80px;
+        padding: 40px;
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    }
+
+    .legal-container h2 {
+        font-size: 24px;
+        color: var(--forest-green);
+        border-bottom: 2px solid var(--antique-gold);
+        padding-bottom: 8px;
+        margin-top: 30px;
+        margin-bottom: 16px;
+    }
+
+    .legal-container h2:first-of-type {
+        margin-top: 0;
+    }
+
+    .legal-container p {
+        font-size: 15px;
+        color: #444444;
+        line-height: 1.8;
+        margin-bottom: 16px;
+    }
+
+    .legal-container ul {
+        margin: 0 0 20px 20px;
+        color: #444444;
+        font-size: 14.5px;
+        line-height: 1.7;
+    }
+
+    .legal-container li {
+        margin-bottom: 8px;
+    }
+
+    .policy-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        font-size: 14px;
+    }
+
+    .policy-table th {
+        background: #F4EFE6;
+        color: var(--forest-green);
+        padding: 12px 16px;
+        text-align: left;
+        border-bottom: 2px solid var(--antique-gold);
+    }
+
+    .policy-table td {
+        padding: 12px 16px;
+        border-bottom: 1px solid #EDE5D8;
+        color: #4A4A4A;
+    }
+
+    .last-updated {
+        font-size: 13px;
+        color: #8C7B6B;
+        margin-bottom: 25px;
+        font-style: italic;
+    }
+</style>
+
+<div class="legal-banner">
+    <h1>Cancellation & Refund Policy</h1>
+    <p>Fair, Transparent Guidelines for Devotional Offerings and Purohit Services</p>
+</div>
+
+<div class="legal-container">
+    <div class="last-updated">Last Updated: November 2026 | Effective Date: November 2026</div>
+
+    <p>
+        At <strong>DivyaSeva</strong>, we recognize that family circumstances and schedules may change. Because religious ceremonies require prior reservation of temple slots, purchase of perishable puja materials (fresh flowers, milk, fruits, panchamrita), and exclusive Purohit time commitments, our cancellation policy balances fair devotee flexibility with respect for religious preparation.
+    </p>
+
+    <h2>1. Division A: Temple Sevas Cancellation Policy</h2>
+    <table class="policy-table">
+        <thead>
+            <tr>
+                <th>Cancellation Notice</th>
+                <th>Refund Amount</th>
+                <th>Rescheduling Option</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>48 hours or more before Seva date</td>
+                <td><strong>100% Full Refund</strong></td>
+                <td>Free date change to any available date</td>
+            </tr>
+            <tr>
+                <td>24 to 48 hours before Seva date</td>
+                <td><strong>80% Refund</strong> (20% retained for dravya preparation)</td>
+                <td>Free date change with 24 hours notice</td>
+            </tr>
+            <tr>
+                <td>Less than 24 hours / Same-day</td>
+                <td><strong>Non-Refundable</strong> (offerings already purchased)</td>
+                <td>Rescheduling subject to temple trust consent</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>2. Division B: Home Poojas Cancellation Policy</h2>
+    <table class="policy-table">
+        <thead>
+            <tr>
+                <th>Cancellation Notice</th>
+                <th>Refund Amount</th>
+                <th>Purohit Reassignment</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>48 hours or more prior to ritual time</td>
+                <td><strong>100% Full Refund</strong></td>
+                <td>Free date/time rescheduling</td>
+            </tr>
+            <tr>
+                <td>24 to 48 hours prior to ritual time</td>
+                <td><strong>85% Refund</strong> (15% reserved for purohit scheduling lock)</td>
+                <td>Rescheduling permitted with nominal adjustment</td>
+            </tr>
+            <tr>
+                <td>Less than 24 hours / Purohit dispatched</td>
+                <td><strong>50% Refund</strong> (50% provided to purohit for reserved slot)</td>
+                <td>Emergency rescheduling evaluated case-by-case</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>3. Unforeseen Temple Closures & Force Majeure</h2>
+    <p>
+        In rare events where a temple is closed due to lunar/solar eclipses, sudden temple renovations, or government safety orders, devotees will be given an immediate choice between:
+    </p>
+    <ul>
+        <li><strong>100% Complete Refund</strong> without any administrative deduction.</li>
+        <li><strong>Priority Rescheduling</strong> to the next auspicious Muhurtham.</li>
+    </ul>
+
+    <h2>4. Refund Processing Timeline</h2>
+    <p>
+        Approved refunds are initiated immediately by our finance desk and credited back to the original source payment method (bank account, UPI, debit/credit card) within <strong>5 to 7 business days</strong>, subject to standard banking settlement cycles.
+    </p>
+
+    <h2>5. How to Request Cancellation or Rescheduling</h2>
+    <p>
+        To cancel or reschedule your devotional booking, please contact our helpdesk with your reference ID:
+    </p>
+    <p>
+        <strong>DivyaSeva Devotee Helpdesk</strong><br>
+        Email: <a href="mailto:{{ DIVYASEVA_SUPPORT_EMAIL|default:'support@divyaseva.com' }}" style="color: var(--forest-green);">{{ DIVYASEVA_SUPPORT_EMAIL|default:"support@divyaseva.com" }}</a><br>
+        Phone / WhatsApp: <a href="tel:+91{{ DIVYASEVA_CONTACT_PHONE_RAW|default:'9590714597' }}" style="color: var(--forest-green);">{{ DIVYASEVA_CONTACT_PHONE|default:"+91 95907 14597" }}</a><br>
+        Operating Hours: 07:00 AM – 09:00 PM IST (Daily)
+    </p>
+</div>
+{% endblock %}

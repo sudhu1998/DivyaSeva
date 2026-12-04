@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home Pooja Dispatch Board | DivyaSeva Admin Portal{% endblock %}
+
+{% block content %}
+<style>
+    .portal-wrap { background: #FDFBF7; min-height: 85vh; padding: 40px 20px; }
+    .portal-container { max-width: 1200px; margin: 0 auto; }
+    .portal-header {
+        display: flex; justify-content: space-between; align-items: center;
+        border-bottom: 2px solid var(--antique-gold); padding-bottom: 20px; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;
+    }
+    .portal-header h1 { font-size: 26px; color: var(--forest-green); margin: 0; }
+    .portal-nav { display: flex; gap: 12px; flex-wrap: wrap; }
+    .nav-pill {
+        padding: 8px 16px; background: #FFFFFF; border: 1px solid #D6CBBA; border-radius: 4px;
+        color: var(--forest-green); font-weight: 600; text-decoration: none; font-size: 13.5px;
+    }
+    .nav-pill:hover, .nav-pill.active { background: var(--forest-green); color: #FFFFFF; border-color: var(--forest-green); }
+    .tab-bar {
+        display: flex; gap: 8px; border-bottom: 1px solid #D6CBBA; margin-bottom: 25px; overflow-x: auto;
+    }
+    .tab-item {
+        padding: 10px 18px; font-size: 14px; font-weight: 600; text-decoration: none; color: #6B5B4E;
+        border-bottom: 3px solid transparent; white-space: nowrap;
+    }
+    .tab-item.active {
+        color: var(--forest-green); border-bottom-color: var(--forest-green); font-weight: 700;
+    }
+    .data-table {
+        width: 100%; background: #FFFFFF; border-collapse: collapse; border: 1px solid #E9DFCE;
+        border-radius: 6px; font-size: 13.5px; box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    }
+    .data-table th {
+        background: var(--warm-ivory); color: var(--forest-green); text-align: left; padding: 12px 14px; border-bottom: 1px solid #D6CBBA;
+    }
+    .data-table td { padding: 12px 14px; border-bottom: 1px solid #F0EAE1; vertical-align: middle; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11.5px; font-weight: 600; }
+    .badge-paid { background: #D4EDDA; color: #155724; }
+    .badge-pending { background: #FFF3CD; color: #856404; }
+    .badge-assigned { background: #D1ECF1; color: #0C5460; }
+    .badge-completed { background: #E2E3E5; color: #383D41; }
+    .badge-rejected { background: #F8D7DA; color: #721C24; }
+    .btn-dispatch {
+        background: var(--forest-green); color: #FFF; padding: 6px 14px; border-radius: 4px;
+        text-decoration: none; font-weight: 700; font-size: 12.5px; display: inline-block;
+    }
+    .btn-dispatch:hover { background: var(--muted-emerald); }
+</style>
+
+<div class="portal-wrap">
+    <div class="portal-container">
+        
+        <div class="portal-header">
+            <div>
+                <h1>Home Pooja Dispatch & Assignment System (Division B)</h1>
+                <div style="font-size: 13.5px; color: #7A6F65; margin-top: 4px;">
+                    Match eligible devotees with qualified Vedic priests across Mysuru and Bengaluru
+                </div>
+            </div>
+            <div class="portal-nav">
+                <a href="{% url 'admin_portal_dashboard' %}" class="nav-pill">Command Dashboard</a>
+                <a href="{% url 'admin_temples_list' %}" class="nav-pill">Temple Partners</a>
+                <a href="{% url 'admin_priests_list' %}" class="nav-pill">Vedic Priests</a>
+                <a href="{% url 'admin_assignments_dashboard' %}" class="nav-pill active">Home Pooja Dispatch</a>
+                <a href="{% url 'admin_temple_operations' %}" class="nav-pill">Temple Operations</a>
+                <a href="{% url 'admin_audit_log_view' %}" class="nav-pill">Audit Trail</a>
+            </div>
+        </div>
+
+        <!-- Status Filter Tabs -->
+        <div class="tab-bar">
+            <a href="?tab=unassigned" class="tab-item {% if current_tab == 'unassigned' %}active{% endif %}">
+                ⏳ Awaiting Dispatch (Unassigned)
+            </a>
+            <a href="?tab=assigned" class="tab-item {% if current_tab == 'assigned' %}active{% endif %}">
+                📅 Dispatched (Assigned / Accepted)
+            </a>
+            <a href="?tab=rejected" class="tab-item {% if current_tab == 'rejected' %}active{% endif %}">
+                ⚠️ Reassignments Required (Declined)
+            </a>
+            <a href="?tab=completed" class="tab-item {% if current_tab == 'completed' %}active{% endif %}">
+                ॐ Completed Poojas
+            </a>
+        </div>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Booking Ref</th>
+                    <th>Devotee (Karta)</th>
+                    <th>Pooja Name</th>
+                    <th>City / Locality</th>
+                    <th>Date & Time</th>
+                    <th>Payment</th>
+                    <th>Fulfilment</th>
+                    <th>Current Dispatch</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td><strong>{{ b.reference_id }}</strong></td>
+                    <td>
+                        {{ b.full_name }}<br>
+                        <span style="font-size: 12px; color: #777;">{{ b.mobile }}</span>
+                    </td>
+                    <td>
+                        {% if b.home_pooja_detail %}
+                            {{ b.home_pooja_detail.home_pooja.title }}
+                        {% else %}
+                            Home Pooja
+                        {% endif %}
+                    </td>
+                    <td>{{ b.city.name|default:"Karnataka" }}</td>
+                    <td>
+                        {{ b.service_date|date:"d M Y" }}<br>
+                        <span style="font-size: 12px; color: #777;">{{ b.service_time|time:"h:i A"|default:"Morning" }}</span>
+                    </td>
+                    <td>
+                        {% if b.payment_status == 'PAID' %}
+                            <span class="badge badge-paid">✓ Verified Paid</span>
+                        {% else %}
+                            <span class="badge badge-pending">{{ b.get_payment_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge badge-assigned">{{ b.get_fulfilment_status_display }}</span>
+                    </td>
+                    <td>
+                        {% with active_asg=b.assignments.last %}
+                            {% if active_asg %}
+                                Pandit {{ active_asg.priest.full_name }}<br>
+                                <span class="badge {% if active_asg.status == 'REJECTED' %}badge-rejected{% else %}badge-assigned{% endif %}">
+                                    {{ active_asg.get_status_display }}
+                                </span>
+                            {% else %}
+                                <span style="color: #999;">Not Assigned</span>
+                            {% endif %}
+                        {% endwith %}
+                    </td>
+                    <td>
+                        <a href="{% url 'admin_assign_booking' b.booking_id %}" class="btn-dispatch">
+                            Assign / Reassign →
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" style="text-align: center; color: #777; padding: 30px;">
+                        No Home Pooja bookings in this dispatch category.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+</div>
+{% endblock %}

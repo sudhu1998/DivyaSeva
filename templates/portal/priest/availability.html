@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Schedule & Leave | DivyaSeva Priest Portal{% endblock %}
+
+{% block content %}
+<style>
+    .priest-wrap { background: #FDFBF7; min-height: 85vh; padding: 40px 20px; }
+    .priest-container { max-width: 1000px; margin: 0 auto; }
+    .priest-header {
+        display: flex; justify-content: space-between; align-items: center;
+        border-bottom: 2px solid var(--antique-gold); padding-bottom: 20px; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;
+    }
+    .priest-header h1 { font-size: 26px; color: var(--forest-green); margin: 0; }
+    .priest-nav { display: flex; gap: 12px; flex-wrap: wrap; }
+    .nav-pill {
+        padding: 8px 16px; background: #FFFFFF; border: 1px solid #D6CBBA; border-radius: 4px;
+        color: var(--forest-green); font-weight: 600; text-decoration: none; font-size: 13.5px;
+    }
+    .nav-pill:hover, .nav-pill.active { background: var(--forest-green); color: #FFFFFF; border-color: var(--forest-green); }
+    .grid-box { display: grid; grid-template-columns: 1fr 1.5fr; gap: 25px; }
+    .card-box {
+        background: #FFFFFF; border: 1px solid #E9DFCE; border-radius: 8px; padding: 25px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    }
+    .card-box h3 {
+        margin: 0 0 15px; font-size: 18px; color: var(--forest-green); border-bottom: 1px solid #E2D7C5; padding-bottom: 8px;
+    }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 4px; }
+    .form-group input, .form-group select {
+        width: 100%; padding: 9px 12px; border: 1px solid #D6CBBA; border-radius: 4px; font-size: 13.5px; box-sizing: border-box;
+    }
+    .btn-submit {
+        background: var(--forest-green); color: #FFF; padding: 11px 20px; border-radius: 4px;
+        font-weight: 700; border: none; cursor: pointer; width: 100%; font-size: 14px;
+    }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .data-table th { background: var(--warm-ivory); color: var(--forest-green); text-align: left; padding: 9px 12px; }
+    .data-table td { padding: 9px 12px; border-bottom: 1px solid #F0EAE1; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .badge-AVAILABLE { background: #D4EDDA; color: #155724; }
+    .badge-ON_LEAVE { background: #FFF3CD; color: #856404; }
+    .badge-BLOCKED { background: #F8D7DA; color: #721C24; }
+    @media (max-width: 800px) { .grid-box { grid-template-columns: 1fr; } }
+</style>
+
+<div class="priest-wrap">
+    <div class="priest-container">
+        
+        <div class="priest-header">
+            <div>
+                <h1>My Availability & Leave Calendar</h1>
+                <div style="font-size: 13.5px; color: #7A6F65; margin-top: 4px;">
+                    Pandit {{ priest.full_name }} • Schedule time windows or declare personal leave
+                </div>
+            </div>
+            <div class="priest-nav">
+                <a href="{% url 'priest_portal_dashboard' %}" class="nav-pill">My Dashboard</a>
+                <a href="{% url 'priest_assignments_list' %}" class="nav-pill">Assigned Poojas</a>
+                <a href="{% url 'priest_availability_manage' %}" class="nav-pill active">My Schedule & Leave</a>
+                <a href="{% url 'priest_profile' %}" class="nav-pill">My Profile</a>
+            </div>
+        </div>
+
+        <div class="grid-box">
+            <!-- Add Slot / Leave Form -->
+            <div class="card-box">
+                <h3>Schedule Time Window / Declare Leave</h3>
+
+                {% if form.non_field_errors %}
+                <div style="background: #FDF2F2; border-left: 4px solid #DC3545; padding: 10px; border-radius: 4px; margin-bottom: 15px; color: #721C24; font-size: 12.5px;">
+                    {% for err in form.non_field_errors %}<div>{{ err }}</div>{% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="POST">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="form-group">
+                        <label>{{ field.label }}</label>
+                        {{ field }}
+                        {% for err in field.errors %}
+                            <span style="color: #DC3545; font-size: 12px;">{{ err }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn-submit">
+                        Save Schedule Entry
+                    </button>
+                </form>
+            </div>
+
+            <!-- Existing Schedule List -->
+            <div class="card-box">
+                <h3>Upcoming Scheduled Slots (Next 30 Days)</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Time Window</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in availabilities %}
+                        <tr>
+                            <td><strong>{{ a.date|date:"D, d M Y" }}</strong></td>
+                            <td>{{ a.start_time|time:"h:i A" }} – {{ a.end_time|time:"h:i A" }}</td>
+                            <td><span class="badge badge-{{ a.slot_type }}">{{ a.get_slot_type_display }}</span></td>
+                            <td>
+                                {% if a.is_booked %}
+                                    <span style="color: #721C24; font-weight: 700;">Booked</span>
+                                {% else %}
+                                    <span style="color: #155724; font-weight: 600;">Free</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: #777; padding: 25px;">
+                                No specific future availability slots added yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

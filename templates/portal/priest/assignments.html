@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Assigned Poojas | DivyaSeva Priest Portal{% endblock %}
+
+{% block content %}
+<style>
+    .priest-wrap { background: #FDFBF7; min-height: 85vh; padding: 40px 20px; }
+    .priest-container { max-width: 1100px; margin: 0 auto; }
+    .priest-header {
+        display: flex; justify-content: space-between; align-items: center;
+        border-bottom: 2px solid var(--antique-gold); padding-bottom: 20px; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;
+    }
+    .priest-header h1 { font-size: 26px; color: var(--forest-green); margin: 0; }
+    .priest-nav { display: flex; gap: 12px; flex-wrap: wrap; }
+    .nav-pill {
+        padding: 8px 16px; background: #FFFFFF; border: 1px solid #D6CBBA; border-radius: 4px;
+        color: var(--forest-green); font-weight: 600; text-decoration: none; font-size: 13.5px;
+    }
+    .nav-pill:hover, .nav-pill.active { background: var(--forest-green); color: #FFFFFF; border-color: var(--forest-green); }
+    .tab-bar {
+        display: flex; gap: 8px; border-bottom: 1px solid #D6CBBA; margin-bottom: 25px; overflow-x: auto;
+    }
+    .tab-item {
+        padding: 10px 18px; font-size: 14px; font-weight: 600; text-decoration: none; color: #6B5B4E;
+        border-bottom: 3px solid transparent; white-space: nowrap;
+    }
+    .tab-item.active {
+        color: var(--forest-green); border-bottom-color: var(--forest-green); font-weight: 700;
+    }
+    .data-table {
+        width: 100%; background: #FFFFFF; border-collapse: collapse; border: 1px solid #E9DFCE;
+        border-radius: 6px; font-size: 13.5px; box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    }
+    .data-table th {
+        background: var(--warm-ivory); color: var(--forest-green); text-align: left; padding: 12px 14px; border-bottom: 1px solid #D6CBBA;
+    }
+    .data-table td { padding: 12px 14px; border-bottom: 1px solid #F0EAE1; vertical-align: middle; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .badge-ASSIGNED { background: #FFF3CD; color: #856404; }
+    .badge-ACCEPTED, .badge-SCHEDULED { background: #D1ECF1; color: #0C5460; }
+    .badge-IN_PROGRESS { background: #CCE5FF; color: #004085; }
+    .badge-COMPLETED { background: #D4EDDA; color: #155724; }
+    .badge-REJECTED, .badge-CANCELLED { background: #F8D7DA; color: #721C24; }
+    .btn-action {
+        background: var(--forest-green); color: #FFF; padding: 6px 14px; border-radius: 4px;
+        text-decoration: none; font-weight: 600; font-size: 12.5px; display: inline-block;
+    }
+    .btn-action:hover { background: var(--muted-emerald); }
+</style>
+
+<div class="priest-wrap">
+    <div class="priest-container">
+        
+        <div class="priest-header">
+            <div>
+                <h1>My Assigned Devotional Poojas</h1>
+                <div style="font-size: 13.5px; color: #7A6F65; margin-top: 4px;">
+                    Pandit {{ priest.full_name }} • Manage your service dispatches and sacred duties
+                </div>
+            </div>
+            <div class="priest-nav">
+                <a href="{% url 'priest_portal_dashboard' %}" class="nav-pill">My Dashboard</a>
+                <a href="{% url 'priest_assignments_list' %}" class="nav-pill active">Assigned Poojas</a>
+                <a href="{% url 'priest_availability_manage' %}" class="nav-pill">My Schedule & Leave</a>
+                <a href="{% url 'priest_profile' %}" class="nav-pill">My Profile</a>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="tab-bar">
+            <a href="?tab=active" class="tab-item {% if current_tab == 'active' %}active{% endif %}">Active Assignments</a>
+            <a href="?tab=pending" class="tab-item {% if current_tab == 'pending' %}active{% endif %}">Pending Response</a>
+            <a href="?tab=upcoming" class="tab-item {% if current_tab == 'upcoming' %}active{% endif %}">Upcoming Scheduled</a>
+            <a href="?tab=in_progress" class="tab-item {% if current_tab == 'in_progress' %}active{% endif %}">In Progress</a>
+            <a href="?tab=completed" class="tab-item {% if current_tab == 'completed' %}active{% endif %}">Completed</a>
+            <a href="?tab=declined" class="tab-item {% if current_tab == 'declined' %}active{% endif %}">Declined</a>
+        </div>
+
+        <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Booking Ref</th>
+                    <th>Pooja Name</th>
+                    <th>Devotee Name</th>
+                    <th>Date & Time</th>
+                    <th>City / Locality</th>
+                    <th>Status</th>
+                    <th>Assigned At</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for asg in assignments %}
+                <tr>
+                    <td><strong>{{ asg.booking.reference_id }}</strong></td>
+                    <td>{{ asg.booking.home_pooja_detail.home_pooja.title }}</td>
+                    <td>{{ asg.booking.full_name }}</td>
+                    <td>
+                        {{ asg.booking.service_date|date:"D, d M Y" }}<br>
+                        <span style="font-size: 12px; color: #777;">{{ asg.booking.service_time|time:"h:i A"|default:"Morning" }}</span>
+                    </td>
+                    <td>{{ asg.booking.city.name }}</td>
+                    <td><span class="badge badge-{{ asg.status }}">{{ asg.get_status_display }}</span></td>
+                    <td style="color: #777; font-size: 12px;">{{ asg.assigned_at|date:"d M, h:i A" }}</td>
+                    <td>
+                        <a href="{% url 'priest_assignment_detail' asg.id %}" class="btn-action">
+                            Open Dossier →
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; color: #777; padding: 30px;">
+                        No assignments found in this tab.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

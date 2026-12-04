@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Devotee Account — DivyaSeva{% endblock %}
+
+{% block content %}
+<style>
+    .auth-page-wrap {
+        max-width: 520px;
+        margin: 50px auto 80px;
+        padding: 0 20px;
+    }
+
+    .auth-card {
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-radius: 8px;
+        padding: 40px 35px;
+        box-shadow: 0 6px 25px rgba(0,0,0,0.06);
+        border-top: 4px solid var(--antique-gold);
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .auth-header h1 {
+        font-size: 32px;
+        color: var(--forest-green);
+        margin: 0 0 8px;
+    }
+
+    .auth-header p {
+        font-size: 14px;
+        color: #6B5B4E;
+        margin: 0;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #443B33;
+        margin-bottom: 6px;
+    }
+
+    .form-group input, .form-group select {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1px solid #D6CBBA;
+        border-radius: 4px;
+        font-family: inherit;
+        font-size: 14px;
+        color: var(--charcoal);
+        background: #FAFAFA;
+        box-sizing: border-box;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+        border-color: var(--antique-gold);
+        outline: none;
+        background: #FFFFFF;
+    }
+
+    .field-error {
+        color: #DC3545;
+        font-size: 12.5px;
+        margin-top: 4px;
+        display: block;
+    }
+
+    .btn-auth-submit {
+        display: block;
+        width: 100%;
+        background: var(--forest-green);
+        color: #FFFFFF;
+        padding: 13px 20px;
+        border-radius: 4px;
+        font-size: 15px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s;
+        margin-top: 20px;
+    }
+
+    .btn-auth-submit:hover {
+        background: var(--muted-emerald);
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid #F0EAE1;
+        font-size: 14px;
+        color: #6B5B4E;
+    }
+
+    .auth-footer a {
+        color: var(--forest-green);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .auth-footer a:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .auth-page-wrap { margin: 28px auto 50px; padding: 0 12px; }
+        .auth-card { padding: 26px 18px; }
+        .auth-header h1 { font-size: 26px; }
+    }
+</style>
+
+<div class="auth-page-wrap">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Register as Devotee</h1>
+            <p>Join DivyaSeva to book authentic temple sevas and home poojas in Mysuru & Bengaluru</p>
+        </div>
+
+        <form method="POST" action="{% url 'register' %}">
+            {% csrf_token %}
+            {% if request.GET.next %}
+                <input type="hidden" name="next" value="{{ request.GET.next }}">
+            {% endif %}
+            {% if request.GET.next %}
+                <input type="hidden" name="next" value="{{ request.GET.next }}">
+            {% endif %}
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id_first_name">First Name *</label>
+                    <input type="text" name="first_name" id="id_first_name" value="{{ form.first_name.value|default:'' }}" required>
+                    {% if form.first_name.errors %}<span class="field-error">{{ form.first_name.errors.0 }}</span>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="id_last_name">Last Name</label>
+                    <input type="text" name="last_name" id="id_last_name" value="{{ form.last_name.value|default:'' }}">
+                    {% if form.last_name.errors %}<span class="field-error">{{ form.last_name.errors.0 }}</span>{% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="id_email">Email Address *</label>
+                <input type="email" name="email" id="id_email" value="{{ form.email.value|default:'' }}" placeholder="e.g. devotee@example.com" required>
+                {% if form.email.errors %}<span class="field-error">{{ form.email.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_phone_number">Mobile Number (WhatsApp Preferred) *</label>
+                <input type="tel" name="phone_number" id="id_phone_number" value="{{ form.phone_number.value|default:'' }}" placeholder="10-digit mobile number, e.g. 9876543210" required>
+                {% if form.phone_number.errors %}<span class="field-error">{{ form.phone_number.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_default_city">Primary City</label>
+                <select name="default_city" id="id_default_city">
+                    <option value="">Select your city (Mysuru / Bengaluru)</option>
+                    {% for city in cities %}
+                        <option value="{{ city.id }}" {% if form.default_city.value == city.id|stringformat:"s" %}selected{% endif %}>
+                            {{ city.name }}, Karnataka
+                        </option>
+                    {% endfor %}
+                </select>
+                {% if form.default_city.errors %}<span class="field-error">{{ form.default_city.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id_password">Password *</label>
+                    <input type="password" name="password" id="id_password" placeholder="At least 8 chars" required>
+                    {% if form.password.errors %}<span class="field-error">{{ form.password.errors.0 }}</span>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="id_password_confirm">Confirm Password *</label>
+                    <input type="password" name="password_confirm" id="id_password_confirm" placeholder="Re-enter password" required>
+                    {% if form.password_confirm.errors %}<span class="field-error">{{ form.password_confirm.errors.0 }}</span>{% endif %}
+                </div>
+            </div>
+
+            <button type="submit" class="btn-auth-submit">Create My Account</button>
+        </form>
+
+        <div class="auth-footer">
+            Already have an account? 
+            <a href="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">Sign In</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

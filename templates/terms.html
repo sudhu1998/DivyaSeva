@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Terms & Conditions — DivyaSeva Devotional Platform{% endblock %}
+
+{% block content %}
+<style>
+    .legal-banner {
+        background: linear-gradient(rgba(24, 61, 50, 0.94), rgba(26, 13, 8, 0.96)),
+                    url("{% static 'images/tirupathi.jpg' %}") center/cover no-repeat;
+        color: var(--warm-ivory);
+        padding: 50px 5%;
+        text-align: center;
+        border-bottom: 3px solid var(--antique-gold);
+    }
+
+    .legal-banner h1 {
+        font-size: 38px;
+        color: #FFFFFF;
+        margin-bottom: 10px;
+    }
+
+    .legal-container {
+        max-width: 900px;
+        margin: 40px auto 80px;
+        padding: 40px;
+        background: #FFFFFF;
+        border: 1px solid #E9DFCE;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    }
+
+    .legal-container h2 {
+        font-size: 24px;
+        color: var(--forest-green);
+        border-bottom: 2px solid var(--antique-gold);
+        padding-bottom: 8px;
+        margin-top: 30px;
+        margin-bottom: 16px;
+    }
+
+    .legal-container h2:first-of-type {
+        margin-top: 0;
+    }
+
+    .legal-container p {
+        font-size: 15px;
+        color: #444444;
+        line-height: 1.8;
+        margin-bottom: 16px;
+    }
+
+    .legal-container ul {
+        margin: 0 0 20px 20px;
+        color: #444444;
+        font-size: 14.5px;
+        line-height: 1.7;
+    }
+
+    .legal-container li {
+        margin-bottom: 8px;
+    }
+
+    .last-updated {
+        font-size: 13px;
+        color: #8C7B6B;
+        margin-bottom: 25px;
+        font-style: italic;
+    }
+</style>
+
+<div class="legal-banner">
+    <h1>Terms & Conditions</h1>
+    <p>Operational Guidelines for Devotional Bookings & Services</p>
+</div>
+
+<div class="legal-container">
+    <div class="last-updated">Last Updated: November 2026 | Effective Date: November 2026</div>
+
+    <p>
+        Welcome to <strong>DivyaSeva</strong>. By accessing our website or booking any religious Seva or Home Pooja, you agree to comply with and be bound by the following terms and conditions. Please read them carefully.
+    </p>
+
+    <h2>1. Nature of Our Platform</h2>
+    <p>
+        DivyaSeva is a professional commercial devotional platform operating in Karnataka (initially serving Mysuru and Bengaluru). We operate two separate service divisions:
+    </p>
+    <ul>
+        <li><strong>Division A (Temple Sevas):</strong> Facilitating the booking and execution of traditional temple rituals, archanas, and homams through verified partner temple trusts and priests.</li>
+        <li><strong>Division B (Home Poojas):</strong> Coordinating and dispatching qualified, certified Vedic Purohits to perform rituals at the devotee’s designated residence or venue.</li>
+    </ul>
+
+    <h2>2. Booking Confirmation & Payment Integrity</h2>
+    <p>
+        A booking is considered legally confirmed only when payment has been verified through our secure payment gateway or explicitly confirmed by our administrative coordinators. Under no circumstances will a booking be marked confirmed solely based on a browser redirect or unverified client-side trigger.
+    </p>
+
+    <h2>3. Execution of Temple Sevas (Division A)</h2>
+    <ul>
+        <li>Temple Sevas are performed strictly in accordance with temple schedules, Agama rules, and deity-specific rituals.</li>
+        <li>In case of unforeseen temple sanctum closures (e.g., solar/lunar eclipses, temple brahmotsava adjustments), sevas will be rescheduled to the earliest auspicious date with devotee consent.</li>
+        <li>Consecrated Prasadam delivery timelines are subject to standard postal and courier logistics. DivyaSeva ensures hygienic packaging and timely handover.</li>
+    </ul>
+
+    <h2>4. Execution of Home Poojas (Division B)</h2>
+    <ul>
+        <li>The devotee is responsible for providing accurate address and contact details, and ensuring an altar/mandapa space suitable for the sacred ritual.</li>
+        <li>If the devotee chooses to arrange their own samagri, all items listed on the ritual checklist must be made ready before the Purohit's scheduled arrival time.</li>
+        <li>Purohits will arrive promptly for the agreed Muhurtham. In case of unexpected traffic delays in urban corridors, the coordinator will keep the devotee informed.</li>
+    </ul>
+
+    <h2>5. Pricing & Dakshina</h2>
+    <p>
+        All prices displayed on DivyaSeva are transparent and inclusive of operational coordination, priest dakshina, and applicable ritual materials. Devotees are not obligated to pay any undisclosed surcharges unless additional customized services are mutually agreed upon.
+    </p>
+
+    <h2>6. Governing Law & Jurisdiction</h2>
+    <p>
+        These terms and conditions are governed by and construed in accordance with the laws of the Republic of India. Any legal disputes arising out of or related to our platform shall be subject to the exclusive jurisdiction of the civil courts in Karnataka, India.
+    </p>
+
+    <h2>7. Devotee Helpdesk</h2>
+    <p>
+        For inquiries or clarifications regarding these terms, please contact:
+    </p>
+    <p>
+        <strong>DivyaSeva Devotee Helpdesk</strong><br>
+        Email: <a href="mailto:{{ DIVYASEVA_SUPPORT_EMAIL|default:'support@divyaseva.com' }}" style="color: var(--forest-green);">{{ DIVYASEVA_SUPPORT_EMAIL|default:"support@divyaseva.com" }}</a><br>
+        Phone: <a href="tel:+91{{ DIVYASEVA_CONTACT_PHONE_RAW|default:'9590714597' }}" style="color: var(--forest-green);">{{ DIVYASEVA_CONTACT_PHONE|default:"+91 95907 14597" }}</a><br>
+        Mysuru & Bengaluru, Karnataka, India.
+    </p>
+</div>
+{% endblock %}

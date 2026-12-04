@@ -1,0 +1,380 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Temple Sevas Catalog — DivyaSeva | Mysuru & Bengaluru Temples{% endblock %}
+
+{% block content %}
+<style>
+    .page-banner {
+        background: linear-gradient(rgba(24, 61, 50, 0.92), rgba(26, 13, 8, 0.95)),
+                    url("{% static 'images/tirupathi.jpg' %}") center/cover no-repeat;
+        color: var(--warm-ivory);
+        padding: 60px 5%;
+        text-align: center;
+        border-bottom: 3px solid var(--antique-gold);
+    }
+
+    .page-banner h1 {
+        font-size: 42px;
+        color: #FFFFFF;
+        margin-bottom: 10px;
+    }
+
+    .page-banner p {
+        font-size: 16px;
+        color: #D6CBBA;
+        max-width: 650px;
+        margin: 0 auto;
+    }
+
+    /* Filter Toolbar */
+    .filter-bar {
+        background: #FFFFFF;
+        padding: 24px 5%;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        margin-bottom: 40px;
+    }
+
+    .filter-form {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1.5fr 1.2fr 1.5fr 1.2fr auto;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .form-group input, .form-group select {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid #D6CBBA;
+        border-radius: 4px;
+        font-family: inherit;
+        font-size: 14px;
+        color: var(--charcoal);
+        background: #FAFAFA;
+    }
+
+    .btn-filter {
+        background: var(--forest-green);
+        color: #FFFFFF;
+        border: none;
+        padding: 11px 22px;
+        border-radius: 4px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.2s;
+    }
+
+    .btn-filter:hover {
+        background: var(--muted-emerald);
+    }
+
+    .btn-reset {
+        display: inline-block;
+        padding: 10px 16px;
+        border: 1px solid #C0B09E;
+        color: #6B5B4E;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: 500;
+        text-align: center;
+    }
+
+    .btn-reset:hover {
+        background: #F0EAE1;
+    }
+
+    /* Cards Grid */
+    .catalog-wrap {
+        max-width: 1200px;
+        margin: 0 auto 80px;
+        padding: 0 20px;
+    }
+
+    .results-count {
+        margin-bottom: 25px;
+        font-size: 14px;
+        color: #6B5B4E;
+    }
+
+    .sevas-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 30px;
+    }
+
+    .seva-item {
+        background: #FFFFFF;
+        border-radius: 8px;
+        border: 1px solid #E5DCCE;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .seva-item:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+
+    .seva-head {
+        background: linear-gradient(135deg, #183D32, #244C3D);
+        color: #FFFFFF;
+        padding: 22px 20px;
+        border-top-left-radius: 7px;
+        border-top-right-radius: 7px;
+    }
+
+    .seva-tag {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--antique-gold);
+        margin-bottom: 6px;
+    }
+
+    .seva-head h3 {
+        font-size: 22px;
+        margin: 0;
+        color: #FFFFFF;
+        line-height: 1.3;
+    }
+
+    .seva-temple-name {
+        font-size: 13px;
+        color: #D3C7B5;
+        margin-top: 6px;
+    }
+
+    .seva-body {
+        padding: 22px 20px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .seva-info-row {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 14px;
+        font-size: 13px;
+        color: #726255;
+    }
+
+    .seva-info-badge {
+        background: #FAF6EF;
+        padding: 4px 10px;
+        border-radius: 4px;
+        border: 1px solid #E8DFD0;
+    }
+
+    .seva-desc {
+        font-size: 14px;
+        color: #554A42;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    .seva-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 15px;
+        border-top: 1px solid #F0EAE1;
+    }
+
+    .seva-price {
+        font-size: 24px;
+        font-weight: 700;
+        color: #9E7422;
+        font-family: 'Cormorant Garamond', serif;
+    }
+
+    .btn-detail {
+        background: var(--forest-green);
+        color: var(--warm-ivory);
+        padding: 9px 18px;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color 0.2s;
+    }
+
+    .btn-detail:hover {
+        background: var(--muted-emerald);
+    }
+
+    /* Empty State */
+    .empty-catalog {
+        text-align: center;
+        padding: 60px 20px;
+        background: #FFFFFF;
+        border-radius: 8px;
+        border: 1px dashed #D6CBBA;
+        max-width: 600px;
+        margin: 40px auto;
+    }
+
+    .empty-icon {
+        font-size: 44px;
+        margin-bottom: 15px;
+        color: var(--antique-gold);
+    }
+
+    .empty-catalog h3 {
+        font-size: 24px;
+        color: var(--forest-green);
+        margin-bottom: 10px;
+    }
+
+    .empty-catalog p {
+        font-size: 14px;
+        color: #6B5B4E;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    @media (max-width: 900px) {
+        .filter-form {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="page-banner">
+    <h1>Temple Sevas & Archanas</h1>
+    <p>Perform sacred rituals in your name at verified historic temples across Mysuru and Bengaluru.</p>
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+    <form method="GET" action="{% url 'sevas' %}" class="filter-form">
+        <div class="form-group">
+            <input type="text" name="q" placeholder="Search by seva title, temple or deity..." value="{{ search_query }}">
+        </div>
+        <div class="form-group">
+            <select name="city" onchange="this.form.submit()">
+                <option value="">All Operating Cities</option>
+                {% for city in cities %}
+                <option value="{{ city.id }}" {% if selected_city_id == city.id %}selected{% endif %}>
+                    {{ city.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <select name="temple">
+                <option value="">All Verified Temples</option>
+                {% for temple in temples %}
+                <option value="{{ temple.id }}" {% if selected_temple_id == temple.id %}selected{% endif %}>
+                    🛕 {{ temple.name }} ({{ temple.city.name }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <select name="category">
+                <option value="">All Seva Categories</option>
+                {% for cat_key, cat_name in categories %}
+                <option value="{{ cat_key }}" {% if selected_category == cat_key %}selected{% endif %}>
+                    {{ cat_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn-filter">FILTER</button>
+            {% if search_query or selected_city_id or selected_temple_id or selected_category %}
+            <a href="{% url 'sevas' %}" class="btn-reset">RESET</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<!-- Main Catalog -->
+<div class="catalog-wrap">
+    {% if selected_temple %}
+    <div style="background: #FAF7EF; border: 1px solid var(--antique-gold); border-radius: 6px; padding: 16px 20px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <span style="font-size: 11px; font-weight: 700; color: #9E7422; text-transform: uppercase; letter-spacing: 1px;">Selected Temple</span>
+            <h2 style="font-size: 22px; color: var(--forest-green); margin: 4px 0 2px;">🛕 {{ selected_temple.name }}</h2>
+            <p style="font-size: 13px; color: #6B5B4E; margin: 0;">{{ selected_temple.address|default:selected_temple.city.name }}{% if selected_temple.deity %} — Presiding Deity: <strong>{{ selected_temple.deity }}</strong>{% endif %}</p>
+        </div>
+        <div>
+            <a href="{% url 'sevas' %}" style="font-size: 12px; color: #9E7422; text-decoration: underline; font-weight: 600;">View All Temples</a>
+        </div>
+    </div>
+    {% elif not search_query and not selected_category and temples %}
+    <div class="temple-directory-section" style="margin-bottom: 40px; background: #FAF7EF; border: 1px solid #E5DCCE; border-radius: 8px; padding: 24px;">
+        <div style="margin-bottom: 20px;">
+            <span style="font-size: 11px; font-weight: 700; color: #9E7422; text-transform: uppercase; letter-spacing: 1px;">Step 1: Temple-First Selection</span>
+            <h2 style="font-size: 22px; color: var(--forest-green); margin: 4px 0 6px;">Select a Verified Temple in {% if selected_city_id %}{% for c in cities %}{% if c.id == selected_city_id %}{{ c.name }}{% endif %}{% endfor %}{% else %}Karnataka{% endif %}</h2>
+            <p style="font-size: 14px; color: #6B5B4E; margin: 0;">Each temple independently offers its own traditional rituals, archanas, and abhishekams. Choose a temple to view only its configured sevas.</p>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
+            {% for temple in temples %}
+            <div style="background: #FFFFFF; border: 1px solid #E5DCCE; border-radius: 8px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <span style="font-size: 11px; font-weight: 700; color: #9E7422; text-transform: uppercase;">📍 {{ temple.city.name }}</span>
+                    <h3 style="font-size: 18px; color: var(--forest-green); margin: 6px 0 4px;">🛕 {{ temple.name }}</h3>
+                    {% if temple.deity %}
+                    <p style="font-size: 13px; color: #554A42; margin-bottom: 8px;"><strong>Deity:</strong> {{ temple.deity }}</p>
+                    {% endif %}
+                    <p style="font-size: 12px; color: #726255; line-height: 1.4; margin-bottom: 15px;">{% if temple.address %}{{ temple.address|truncatewords:15 }}{% else %}{{ temple.city.name }}, {{ temple.city.state }} — Street address pending update{% endif %}</p>
+                </div>
+                <a href="{% url 'sevas' %}?temple={{ temple.id }}" class="btn-filter" style="display: block; text-align: center; text-decoration: none; padding: 8px 14px; font-size: 13px;">VIEW SEVAS FOR THIS TEMPLE →</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    <div class="results-count">
+        Showing <strong>{{ total_count }}</strong> verified Temple Seva{{ total_count|pluralize }}{% if selected_temple %} offered by <strong>{{ selected_temple.name }}</strong>{% endif %}
+        {% if search_query %} for keyword "<em>{{ search_query }}</em>"{% endif %}
+    </div>
+
+    {% if sevas %}
+    <div class="sevas-grid">
+        {% for seva in sevas %}
+        <div class="seva-item">
+            <div class="seva-head">
+                <div class="seva-tag">{{ seva.get_category_display }}</div>
+                <h3>{{ seva.title }}</h3>
+                <div class="seva-temple-name">🛕 {{ seva.temple.name }} ({{ seva.temple.city.name }})</div>
+            </div>
+            <div class="seva-body">
+                <div class="seva-info-row">
+                    <span class="seva-info-badge">⏱ ~{{ seva.duration_minutes }} Mins</span>
+                    {% if seva.is_prasad_available %}
+                    <span class="seva-info-badge" style="color: #1A5E3A; border-color: #BEE3CE;">✓ Prasadam Available</span>
+                    {% endif %}
+                </div>
+                <p class="seva-desc">{{ seva.description|truncatewords:25 }}</p>
+                <div class="seva-foot">
+                    <span class="seva-price">₹{{ seva.base_price }}</span>
+                    <a href="{% url 'seva_detail' seva.id %}" class="btn-detail">VIEW DETAILS →</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-catalog">
+        <div class="empty-icon">🛕</div>
+        <h3>No Temple Sevas Found</h3>
+        <p>
+            There are currently no active temple sevas matching your search or filters.
+            Try selecting a different city, clearing the search query, or checking our full catalog.
+        </p>
+        <a href="{% url 'sevas' %}" class="btn-filter" style="display: inline-block; text-decoration: none;">View All Sevas</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
